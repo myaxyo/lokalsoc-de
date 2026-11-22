@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lokalsoc-de-7b"
+version = "0.1.0"
+description = "LokalSOC-DE-7B: Evidence-grounded German Cybersecurity SOC Alert Triage AI (Qwen2.5-7B-Instruct QLoRA)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "LokalSOC Engineering Team" }
+]
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "pydantic>=2.8.0",
+    "pydantic-settings>=2.4.0",
+    "numpy>=1.26.0",
+    "scipy>=1.13.0",
+    "scikit-learn>=1.5.0",
+    "pyyaml>=6.0.1",
+    "httpx>=0.27.0",
+    "rich>=13.7.0",
+    "typer>=0.12.0",
+    "transformers>=4.44.0",
+    "tokenizers>=0.20.0",
+    "safetensors>=0.4.4",
+    "huggingface-hub>=0.25.0",
+    "mlx>=0.20.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "mlx-lm>=0.20.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+
+[project.optional-dependencies]
+cuda-train = [
+    "torch>=2.4.0",
+    "peft>=0.13.0",
+    "trl>=0.11.0",
+    "bitsandbytes>=0.44.0",
+    "datasets>=3.0.0",
+    "accelerate>=1.0.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lokalsoc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+asyncio_mode = "auto"

@@ -1,0 +1,28 @@
+{
+  "model_base": "mlx-community/Qwen2.5-7B-Instruct-4bit (Qwen/Qwen2.5-7B-Instruct)",
+  "fine_tune_method": "QLoRA 4-bit (LoRA Rank 32, Scale 2.0, 16 Layers, 46.137M Trainable Params / 7615.617M Total = 0.606%, Prompt-Masked Completion Loss)",
+  "seed": 42,
+  "num_lora_layers": 16,
+  "trainable_parameters": 46137344,
+  "total_parameters": 7615616512,
+  "trainable_ratio_pct": 0.6058,
+  "max_seq_length": 2560,
+  "selected_best_checkpoint": "checkpoints/lokalsoc-de-7b-qlora/0000010_adapters.safetensors -> adapters.safetensors",
+  "adapter_size_mb": 176.02,
+  "weights_nan_check_passed": true,
+  "initial_val_loss": 1.0333,
+  "best_val_loss": 0.4902,
+  "val_loss_reduction_pct": 52.56,
+  "initial_train_loss": 0.8461,
+  "final_valid_train_loss": 0.3152,
+  "val_loss_curve": [
+    {"iteration": 1, "val_loss": 1.0333},
+    {"iteration": 10, "val_loss": 0.4902}
+  ],
+  "train_loss_curve": [
+    {"iteration": 5, "train_loss": 0.8461},
+    {"iteration": 10, "train_loss": 0.6072},
+    {"iteration": 15, "train_loss": 0.3152}
+  ],
+  "engineering_note": "In FP16 Metal training with lr=1e-4 and scale=2.0 (alpha=64), loss drops rapidly from 1.033 to 0.490 by step 10 (and train loss to 0.315 by step 15) before FP16 gradient overflow at step 18. Automatic best-checkpoint selection promoted step-10 weights (verified zero NaNs across all 224 LoRA tensors) to adapters.safetensors."
+}

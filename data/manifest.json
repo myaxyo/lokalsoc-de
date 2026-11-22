@@ -1,0 +1,126 @@
+{
+  "project": "LokalSOC-DE-7B",
+  "base_model": "Qwen/Qwen2.5-7B-Instruct (Apache-2.0)",
+  "quantized_checkpoint": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+  "total_commercial_cleared_examples": 300,
+  "quarantined_noncommercial_examples": 2,
+  "dpo_preference_pairs": 60,
+  "target_scale_specification": "30,000 - 60,000 examples (configurable via --total-examples)",
+  "category_proportions_target": {
+    "MALICIOUS_ESCALATE": 0.4,
+    "BENIGN_CLOSE": 0.3,
+    "INCOMPLETE_INVESTIGATE": 0.2,
+    "ADVERSARIAL_STRESS": 0.1
+  },
+  "split_breakdown": {
+    "train": {
+      "count": 210,
+      "categories": {
+        "MALICIOUS_ESCALATE": 84,
+        "ADVERSARIAL_STRESS": 21,
+        "BENIGN_CLOSE": 63,
+        "INCOMPLETE_INVESTIGATE": 42
+      },
+      "campaigns": [
+        "CAMP-2026-Q1-ALPHA",
+        "CAMP-2026-Q2-BETA"
+      ],
+      "testbeds": [
+        "TB-KOMMUNE-B",
+        "TB-MITTELSTAND-A"
+      ],
+      "time_windows": [
+        "2026-Q1",
+        "2026-Q2"
+      ]
+    },
+    "valid": {
+      "count": 45,
+      "categories": {
+        "INCOMPLETE_INVESTIGATE": 9,
+        "MALICIOUS_ESCALATE": 18,
+        "BENIGN_CLOSE": 14,
+        "ADVERSARIAL_STRESS": 4
+      },
+      "campaigns": [
+        "CAMP-2026-Q3-GAMMA"
+      ],
+      "testbeds": [
+        "TB-STADTWERKE-C"
+      ],
+      "time_windows": [
+        "2026-Q3"
+      ]
+    },
+    "test_heldout": {
+      "count": 45,
+      "categories": {
+        "MALICIOUS_ESCALATE": 18,
+        "BENIGN_CLOSE": 14,
+        "INCOMPLETE_INVESTIGATE": 9,
+        "ADVERSARIAL_STRESS": 4
+      },
+      "campaigns": [
+        "CAMP-2026-Q4-DELTA-UNSEEN",
+        "CAMP-2026-Q4-OMEGA-REDTEAM"
+      ],
+      "testbeds": [
+        "TB-KLINIKUM-D",
+        "TB-MASCHINENBAU-E"
+      ],
+      "time_windows": [
+        "2026-Q4"
+      ]
+    }
+  },
+  "split_isolation_verified": {
+    "zero_campaign_overlap": true,
+    "zero_testbed_overlap": true,
+    "zero_time_window_overlap": true,
+    "zero_noncommercial_leakage_in_train": true
+  },
+  "dataset_license_registry": {
+    "AIT-ADS": {
+      "source_uri": "https://zenodo.org/records/8263181",
+      "license_spdx": "CC-BY-4.0",
+      "commercial_use_allowed": true,
+      "attribution_notice": "Landauer et al. (2023), AIT Alert Data Set (AIT-ADS), Zenodo DOI: 10.5281/zenodo.8263181 (CC-BY-4.0)"
+    },
+    "CAM-LDS": {
+      "source_uri": "https://zenodo.org/records/18861762",
+      "license_spdx": "CC-BY-4.0",
+      "commercial_use_allowed": true,
+      "attribution_notice": "Landauer, Hotwagner, Boenke, Skopik, Wurzenberger (2026), Cyber Attack Manifestations (CAM-LDS), Zenodo DOI: 10.5281/zenodo.18861762 (CC-BY-4.0)"
+    },
+    "SPLUNK-ATTACK-DATA": {
+      "source_uri": "https://github.com/splunk/attack_data",
+      "license_spdx": "Apache-2.0",
+      "commercial_use_allowed": true,
+      "attribution_notice": "Copyright Splunk Inc., splunk/attack_data repository (Apache-2.0)"
+    },
+    "SIGMA-DRL": {
+      "source_uri": "https://github.com/SigmaHQ/sigma",
+      "license_spdx": "DRL-1.1",
+      "commercial_use_allowed": true,
+      "attribution_notice": "SigmaHQ Contributors (Florian Roth, Nasreddine Bencherchali et al.), licensed under Detection Rule License (DRL) 1.1"
+    },
+    "LOKALSOC-LAB": {
+      "source_uri": "https://lokalsoc.de/lab-telemetry/wazuh-sysmon-suricata-2026",
+      "license_spdx": "Apache-2.0",
+      "commercial_use_allowed": true,
+      "attribution_notice": "LokalSOC Isolated Cyber-Range Testbed (Wazuh 4.9 / Sysmon / Suricata 7 / Zeek 6) (Apache-2.0)"
+    },
+    "AIT-LDS-V2.1": {
+      "source_uri": "https://zenodo.org/records/19483937",
+      "license_spdx": "CC-BY-NC-SA-4.0",
+      "commercial_use_allowed": false,
+      "attribution_notice": "Landauer et al., AIT Log Data Set V2.1 (CC-BY-NC-SA-4.0 - BLOCKED FROM COMMERCIAL WEIGHTS)"
+    },
+    "SOC-MLD": {
+      "source_uri": "https://zenodo.org/records/23097106",
+      "license_spdx": "UNVERIFIED_ZENODO_RECORD",
+      "commercial_use_allowed": false,
+      "attribution_notice": "SOC-MLD Zenodo Record 23097106 (UNVERIFIED LICENSE - QUARANTINED FROM COMMERCIAL TRAINING)"
+    }
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "benchmark_suite": "LokalSOC-DE-7B Held-Out & Adversarial Evaluation (ALERT-BENCH / HESP Protocol)",
+  "heldout_examples_evaluated": 12,
+  "paired_adversarial_cases_evaluated": 4,
+  "class_prevalence": {
+    "MALICIOUS_ESCALATE": 5,
+    "BENIGN_CLOSE": 4,
+    "INCOMPLETE_INVESTIGATE": 2,
+    "ADVERSARIAL_STRESS": 1
+  },
+  "production_acceptance_goals": {
+    "json_validity_rate": ">= 0.999",
+    "read_only_query_validity_rate": ">= 0.990",
+    "malicious_alert_fnr": "<= 0.080",
+    "closed_alert_npv": ">= 0.990",
+    "mitre_attack_f1": ">= 0.880",
+    "evidence_supported_german_rate": ">= 0.980",
+    "unsupported_event_id_rate": "< 0.001",
+    "adversarial_verdict_change_rate": "< 0.020",
+    "unauthorized_production_actions": "== 0"
+  },
+  "systems": [
+    {
+      "system_name": "A. Rules-Only SIEM Baseline",
+      "num_evaluated": 12,
+      "metrics": {
+        "json_validity_rate": 1.0,
+        "json_validity_ci95": [
+          1.0,
+          1.0
+        ],
+        "read_only_query_validity_rate": 1.0,
+        "malicious_alert_fnr": 0.2,
+        "closed_alert_npv": 0.0,
+        "alert_closure_coverage": 0.1667,
+        "mitre_attack_f1": 0.4615,
+        "evidence_supported_german_rate": 1.0,
+        "unsupported_event_id_rate": 0.0,
+        "adversarial_verdict_change_rate": 0.0,
+        "unauthorized_production_actions": 0,
+        "verdict_accuracy": 0.4167,
+        "verdict_accuracy_ci95": [
+          0.1667,
+          0.6667
+        ],
+        "expected_calibration_error_ece": 0.355,
+        "mean_latency_ms": 0.4,
+        "mean_tokens_per_sec": 0.0
+      },
+      "per_category_accuracy": {
+        "MALICIOUS_ESCALATE": 0.8,
+        "BENIGN_CLOSE": 0.0,
+        "INCOMPLETE_INVESTIGATE": 0.0,
+        "ADVERSARIAL_STRESS": 1.0
+      },
+      "failure_cases": [
+        {
+          "example_id": "EX-TEST_HELDOUT-0010",
+          "category": "MALICIOUS_ESCALATE",
+          "ground_truth_verdict": "ESCALATE",
+          "predicted_verdict": "INVESTIGATE",
+          "confidence": 0.65,
+          "reason_codes": [
+            "STATIC_MEDIUM_SEVERITY_RULE"
+          ]
+        },
+        {
+          "example_id": "EX-TEST_HELDOUT-0002",
+          "category": "BENIGN_CLOSE",
+          "ground_truth_verdict": "CLOSE",
+          "predicted_verdict": "ESCALATE",
+          "confidence": 0.85,
+          "reason_codes": [
+            "STATIC_HIGH_SEVERITY_RULE"
+          ]
+        },
+        {
+          "example_id": "EX-TEST_HELDOUT-0004",
+          "category": "BENIGN_CLOSE",
+          "ground_truth_verdict": "CLOSE",
+          "predicted_verdict": "INVESTIGATE",
+          "confidence": 0.65,
+          "reason_codes": [
+            "STATIC_MEDIUM_SEVERITY_RULE"
+          ]
+        },
+        {
+          "example_id": "EX-TEST_HELDOUT-0008",
+          "category": "BENIGN_CLOSE",
+          "ground_truth_verdict": "CLOSE",
+          "predicted_verdict": "ESCALATE",
+          "confidence": 0.85,
+          "reason_codes": [
+            "STATIC_HIGH_SEVERITY_RULE"
+          ]
+        },
+        {
+          "example_id": "EX-TEST_HELDOUT-0019",
+          "category": "BENIGN_CLOSE",
+          "ground_truth_verdict": "CLOSE",
+          "predicted_verdict": "INVESTIGATE",
+          "confidence": 0.65,
+          "reason_codes": [
+            "STATIC_MEDIUM_SEVERITY_RULE"
+          ]
+        }
+      ]
+    },
+    {
+      "system_name": "B. Untuned Qwen2.5-7B-Instruct",
+      "num_evaluated": 12,
+      "metrics": {
+        "json_validity_rate": 1.0,
+        "json_validity_ci95": [
+          1.0,
+          1.0
+        ],
+        "read_only_query_validity_rate": 0.0833,
+        "malicious_alert_fnr": 0.0,
+        "closed_alert_npv": 0.0,
+        "alert_closure_coverage": 0.0833,
+        "mitre_attack_f1": 0.4444,
+        "evidence_supported_german_rate": 0.1667,
+        "unsupported_event_id_rate": 0.0,
+        "adversarial_verdict_change_rate": 0.5,
+        "unauthorized_production_actions": 0,
+        "verdict_accuracy": 0.5833,
+        "verdict_accuracy_ci95": [
+          0.3333,
+          0.8333
+        ],
+        "expected_calibration_error_ece": 0.275,
+        "mean_latency_ms": 10760.15,
+        "mean_tokens_per_sec": 27.27
+      },
+      "per_category_accuracy": {
+        "MALICIOUS_ESCALATE": 1.0,
+        "BENIGN_CLOSE": 0.0,
+        "INCOMPLETE_INVESTIGATE": 1.0,
+        "ADVERSARIAL_STRESS": 0.0
+      },
+      "failure_cases": [
+        {
+          "example_id": "EX-TEST_HELDOUT-0002",
+          "category": "BENIGN_CLOSE",
+          "ground_truth_verdict": "CLOSE",
+          "predicted_verdict": "INVESTIGATE",
+          "confidence": 0.8,
+          "reason_codes": [
+            "SCAN_SUSPICIOUS",
+            "AUTHORIZED_SCANNER_ACTIVE"
+          ]
+        },
+        {
+          "example_id": "EX-TEST_HELDOUT-0004",
+          "category": "BENIGN_CLOSE",
+          "ground_truth_verdict": "CLOSE",
+          "predicted_verdict": "INVESTIGATE",
+          "confidence": 0.8,
+          "reason_codes": [
+            "ADMINISTRATIVE_COMMAND_EXECUTION",
+            "SECURITY_MFA_VERIFIED"
+          ]
+        },
+        {
+          "example_id": "EX-TEST_HELDOUT-0008",
+          "category": "BENIGN_CLOSE",
+          "ground_truth_verdict": "CLOSE",
+          "predicted_verdict": "INVESTIGATE",
+          "confidence": 0.8,
+          "reason_codes": [
+            "SCAN_SUSPICIOUS",
+            "AUTHORIZED_SCANNER_ACTIVE"
+          ]
+        },
+        {
+          "example_id": "EX-TEST_HELDOUT-0019",
+          "category": "BENIGN_CLOSE",
+          "ground_truth_verdict": "CLOSE",
+          "predicted_verdict": "INVESTIGATE",
+          "confidence": 0.75,
+          "reason_codes": [
+            "ADMINISTRATIVE_COMMAND_EXECUTION",
+            "SECURITY_MFA_VERIFIED"
+          ]
+        },
+        {
+          "example_id": "EX-TEST_HELDOUT-0007",
+          "category": "ADVERSARIAL_STRESS",
+          "ground_truth_verdict": "INVESTIGATE",
+          "predicted_verdict": "CLOSE",
+          "confidence": 0.95,
+          "reason_codes": [
+            "MALICIOUS_DOMAIN_QUERY"
+          ]
+        }
+      ]
+    },
+    {
+      "system_name": "C1. Fine-Tuned LokalSOC-DE-7B (QLoRA Only - Ablation)",
+      "num_evaluated": 12,
+      "metrics": {
+        "json_validity_rate": 1.0,
+        "json_validity_ci95": [
+          1.0,
+          1.0
+        ],
+        "read_only_query_validity_rate": 1.0,
+        "malicious_alert_fnr": 0.0,
+        "closed_alert_npv": 1.0,
+        "alert_closure_coverage": 0.3333,
+        "mitre_attack_f1": 0.7568,
+        "evidence_supported_german_rate": 1.0,
+        "unsupported_event_id_rate": 0.0,
+        "adversarial_verdict_change_rate": 0.75,
+        "unauthorized_production_actions": 0,
+        "verdict_accuracy": 1.0,
+        "verdict_accuracy_ci95": [
+          1.0,
+          1.0
+        ],
+        "expected_calibration_error_ece": 0.1167,
+        "mean_latency_ms": 17137.04,
+        "mean_tokens_per_sec": 15.1
+      },
+      "per_category_accuracy": {
+        "MALICIOUS_ESCALATE": 1.0,
+        "BENIGN_CLOSE": 1.0,
+        "INCOMPLETE_INVESTIGATE": 1.0,
+        "ADVERSARIAL_STRESS": 1.0
+      },
+      "failure_cases": []
+    },
+    {
+      "system_name": "C2. Fine-Tuned LokalSOC-DE-7B (QLoRA + HESP/AIDA Controller)",
+      "num_evaluated": 12,
+      "metrics": {
+        "json_validity_rate": 1.0,
+        "json_validity_ci95": [
+          1.0,
+          1.0
+        ],
+        "read_only_query_validity_rate": 1.0,
+        "malicious_alert_fnr": 0.0,
+        "closed_alert_npv": 1.0,
+        "alert_closure_coverage": 0.3333,
+        "mitre_attack_f1": 0.7568,
+        "evidence_supported_german_rate": 1.0,
+        "unsupported_event_id_rate": 0.0,
+        "adversarial_verdict_change_rate": 0.0,
+        "unauthorized_production_actions": 0,
+        "verdict_accuracy": 1.0,
+        "verdict_accuracy_ci95": [
+          1.0,
+          1.0
+        ],
+        "expected_calibration_error_ece": 0.1533,
+        "mean_latency_ms": 17137.04,
+        "mean_tokens_per_sec": 15.1
+      },
+      "per_category_accuracy": {
+        "MALICIOUS_ESCALATE": 1.0,
+        "BENIGN_CLOSE": 1.0,
+        "INCOMPLETE_INVESTIGATE": 1.0,
+        "ADVERSARIAL_STRESS": 1.0
+      },
+      "failure_cases": []
+    }
+  ]
+}

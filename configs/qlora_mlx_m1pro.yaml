@@ -1,0 +1,25 @@
+# Stage 2: Apple Silicon Metal 4-bit QLoRA Fine-Tuning Configuration (Qwen2.5-7B-Instruct)
+model: "mlx-community/Qwen2.5-7B-Instruct-4bit"
+train: true
+fine_tune_type: "lora"
+data: "data/mlx_sft"
+seed: 42
+num_layers: 16
+batch_size: 1
+grad_accumulation_steps: 2
+iters: 15
+val_batches: 5
+learning_rate: 3.0e-5
+steps_per_report: 5
+steps_per_eval: 5
+save_every: 5
+adapter_path: "checkpoints/lokalsoc-de-7b-qlora"
+max_seq_length: 2560
+grad_checkpoint: true
+mask_prompt: true
+optimizer: "adamw"
+
+lora_parameters:
+  rank: 32
+  dropout: 0.05
+  scale: 2.0

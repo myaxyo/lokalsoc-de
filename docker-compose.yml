@@ -1,0 +1,74 @@
+version: "3.9"
+
+services:
+  postgres-audit:
+    image: postgres:16-alpine
+    container_name: lokalsoc-postgres-audit
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lokalsoc
+      POSTGRES_PASSWORD: ${LOKALSOC_DB_PASSWORD:-lokalsoc_onprem_secret}
+      POSTGRES_DB: lokalsoc_audit
+    volumes:
+      - lokalsoc_pgdata:/var/lib/postgresql/data
+    networks:
+      - lokalsoc_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lokalsoc -d lokalsoc_audit"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  vllm-inference:
+    image: vllm/vllm-openai:latest
+    container_name: lokalsoc-vllm-7b
+    restart: unless-stopped
+    command: >
+      --model Qwen/Qwen2.5-7B-Instruct
+      --enable-lora
+      --lora-modules lokalsoc-de-7b=/models/checkpoints/lokalsoc-de-7b-qlora
+      --quantization bitsandbytes
+      --load-format bitsandbytes
+      --max-model-len 4096
+      --guided-decoding-backend outlines
+      --port 8001
+    volumes:
+      - ./checkpoints:/models/checkpoints:ro
+    networks:
+      - lokalsoc_internal
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  lokalsoc-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: lokalsoc-api-dashboard
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      LOKALSOC_OFFLINE_ONLY: "true"
+      LOKALSOC_AUDIT_DB: "/app/data/audit_trail.db"
+      LOKALSOC_VLLM_URL: "http://vllm-inference:8001/v1"
+    volumes:
+      - ./data:/app/data
+      - ./checkpoints:/app/checkpoints:ro
+    depends_on:
+      postgres-audit:
+        condition: service_healthy
+    networks:
+      - lokalsoc_internal
+
+networks:
+  lokalsoc_internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  lokalsoc_pgdata:

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+checkpoints/**/*.safetensors
+data/audit_trail.db
+data/raw/
+data/external/
+node_modules/
+.DS_Store
