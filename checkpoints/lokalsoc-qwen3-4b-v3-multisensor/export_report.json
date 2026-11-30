@@ -1,0 +1,102 @@
+{
+  "status": "EXECUTED",
+  "base_model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "adapter_sha256": "18e9068391b47ad68d95e97ce612a90d308fe89efab3715c26f180781b1bcb00",
+  "adapter_dir": "checkpoints/lokalsoc-qwen3-4b-v3-multisensor",
+  "fused_dir": "checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused",
+  "fusion": {
+    "command": "/Users/jon/Documents/privateProjects/secde/.venv/bin/python -m mlx_lm.fuse --model mlx-community/Qwen3-4B-Instruct-2507-4bit --adapter-path checkpoints/lokalsoc-qwen3-4b-v3-multisensor --save-path checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused --dequantize",
+    "returncode": 0,
+    "wall_time_sec": 8.195,
+    "log": "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/export_fused.log"
+  },
+  "dequantized_bf16_fusion": true,
+  "gguf_requested": false,
+  "gguf_status": "NOT_REQUESTED",
+  "fresh_process_gates": {
+    "mlx_adapter": {
+      "command": "/Users/jon/Documents/privateProjects/secde/.venv/bin/python scripts/verify_artifact.py --model mlx-community/Qwen3-4B-Instruct-2507-4bit --adapter checkpoints/lokalsoc-qwen3-4b-v3-multisensor --samples 5 --out checkpoints/lokalsoc-qwen3-4b-v3-multisensor/artifact_load_gate.json",
+      "returncode": 0,
+      "wall_time_sec": 74.97,
+      "log": "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/verify_adapter.log"
+    },
+    "fused_mlx": {
+      "command": "/Users/jon/Documents/privateProjects/secde/.venv/bin/python scripts/verify_artifact.py --model checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused --samples 5 --out checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused/artifact_load_gate.json",
+      "returncode": 0,
+      "wall_time_sec": 98.718,
+      "log": "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/verify_fused.log"
+    }
+  },
+  "artifact_files": {
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/adapter_config.json": {
+      "sha256": "46b2148d5aec79303b700646335614a3f111fa06f5ff3677fa064aa742a39b11",
+      "bytes": 1211
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/adapters.safetensors": {
+      "sha256": "18e9068391b47ad68d95e97ce612a90d308fe89efab3715c26f180781b1bcb00",
+      "bytes": 117465067
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/artifact_load_gate.json": {
+      "sha256": "93aa0fcf97563d6102b4c1c48714613e8f3cc2b92f83539a8b725f71c3b54e27",
+      "bytes": 12670
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/resolved_config.json": {
+      "sha256": "db6a316e2024cfeda7b954cc665700e01cbf74cf9d00572472c31bb1c4b6779b",
+      "bytes": 1288
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/training_losses.svg": {
+      "sha256": "c73dd912784b86490227cb1fd332e980ed0f4b23a2ac6d4bcbd26e6165b982a1",
+      "bytes": 4382
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/training_metrics.json": {
+      "sha256": "5616d1b5143357cc8e20ab3c089ec929fab750087efa2e33d3b5cdb0acd3b232",
+      "bytes": 39222
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused/README.md": {
+      "sha256": "22518d20cac309058aa75e138a0b689c7552b11f7a25312ef51b1becf6670de6",
+      "bytes": 225
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused/artifact_load_gate.json": {
+      "sha256": "e4fd3dc54c66d2300ad977f3dc9b0a911b525ff37e50d689f53241fa2631a550",
+      "bytes": 13024
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused/chat_template.jinja": {
+      "sha256": "40c21f34cf67d8c760ef72f8ad3ae5afad514299d4b06e91dd9a8d705af7b541",
+      "bytes": 4040
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused/config.json": {
+      "sha256": "e93e48b151e03b7ba7365f56852996336f8236a7f1be9b30dd25800e86486f66",
+      "bytes": 817
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused/generation_config.json": {
+      "sha256": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48",
+      "bytes": 238
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused/model-00001-of-00002.safetensors": {
+      "sha256": "888c26d2c0b3561019f8ac5dbde9439308c963961e02bfab936803ded7e71c0b",
+      "bytes": 5321133607
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused/model-00002-of-00002.safetensors": {
+      "sha256": "702ad00a905073df34435fc1e43d64f605bf5596f862de950559b0bc0bd39317",
+      "bytes": 2723848286
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused/model.safetensors.index.json": {
+      "sha256": "5e699a61da09415f33a625885364d3889a80acb6ab88aedaf6e195b2612addf4",
+      "bytes": 34462
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused/tokenizer.json": {
+      "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+      "bytes": 11422650
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused/tokenizer_config.json": {
+      "sha256": "f34b5d07c6d5777266fa08474ebd17f3c03557188c87b67a863640de8e3e039a",
+      "bytes": 728
+    }
+  },
+  "wall_time_sec": 186.527,
+  "peft_export": "NOT_EXECUTED_NO_NVIDIA_GPU_OR_RENTAL_INVOICE",
+  "offline_flags_applied_to_export_commands": {
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1"
+  }
+}

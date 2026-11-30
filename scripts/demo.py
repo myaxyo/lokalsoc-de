@@ -48,7 +48,12 @@ def select_cases() -> list[tuple[str, DatasetExample, str | None]]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-model", default="mlx-community/Qwen3-4B-Instruct-2507-4bit")
-    parser.add_argument("--adapter", type=Path, default=ROOT / "checkpoints/lokalsoc-qwen3-4b-v2-ait")
+    default_adapter = (
+        ROOT / "checkpoints/lokalsoc-qwen3-4b-v3-multisensor"
+        if (ROOT / "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/adapters.safetensors").exists()
+        else ROOT / "checkpoints/lokalsoc-qwen3-4b-v2-ait"
+    )
+    parser.add_argument("--adapter", type=Path, default=default_adapter)
     parser.add_argument("--naive", action="store_true", help="Also run the untuned minimal wrapper on the injected case")
     parser.add_argument("--max-tokens", type=int, default=420)
     parser.add_argument("--out", type=Path, default=ROOT / "docs/launch/demo_results.json")

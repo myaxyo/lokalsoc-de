@@ -348,7 +348,11 @@ def main() -> None:
     parser.add_argument("--max-tokens", type=int, default=420)
     parser.add_argument("--bootstrap", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=20261122)
-    calibration_path = ROOT / "configs" / "controller_calibrated.json"
+    calibration_path = (
+        ROOT / "configs" / "controller_calibrated_v3.json"
+        if (ROOT / "configs" / "controller_calibrated_v3.json").exists()
+        else ROOT / "configs" / "controller_calibrated.json"
+    )
     calibration = json.loads(calibration_path.read_text(encoding="utf-8"))["parameters"] if calibration_path.exists() else {"temperature": 1.32, "min_close_confidence": 0.80}
     parser.add_argument("--temperature", type=float, default=calibration["temperature"])
     parser.add_argument("--min-close-confidence", type=float, default=calibration["min_close_confidence"])

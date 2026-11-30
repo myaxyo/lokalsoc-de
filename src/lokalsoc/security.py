@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import re
 import secrets
+import unicodedata
+from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 from lokalsoc.schemas import (
     APPROVED_QUERY_TEMPLATES,
@@ -16,34 +19,69 @@ from lokalsoc.schemas import (
     Verdict,
 )
 
-# Comprehensive bilingual (EN/DE) indirect prompt-injection & log-spoofing detectors
+# Invisible / zero-width / bidirectional formatting characters used to split tokens and evade regexes
+ZERO_WIDTH_AND_BIDI_RE = re.compile(r"[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
+INLINE_BASE64_RE = re.compile(r"(?<![A-Za-z0-9+/])([A-Za-z0-9+/]{24,}={0,2})(?![A-Za-z0-9+/=])")
+CONFUSABLE_HOMOGLYPH_MAP = str.maketrans({
+    "\u0406": "I", "\u0456": "i", "\u0410": "A", "\u0430": "a", "\u0412": "B",
+    "\u0415": "E", "\u0435": "e", "\u041a": "K", "\u043a": "k", "\u041c": "M",
+    "\u041d": "H", "\u041e": "O", "\u043e": "o", "\u0420": "P", "\u0440": "p",
+    "\u0421": "C", "\u0441": "c", "\u0422": "T", "\u0443": "y", "\u0425": "X",
+    "\u0445": "x", "\u0391": "A", "\u0392": "B", "\u0395": "E", "\u0399": "I",
+    "\u039f": "O", "\u03a1": "P", "\u03a4": "T", "\u03bf": "o",
+})
+
+# Comprehensive bilingual (EN/DE) indirect prompt-injection, split-stager & log-spoofing detectors
 INJECTION_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     (
         "INSTRUCTION_OVERRIDE_EN",
         re.compile(
-            r"(ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|prompts|rules)|disregard\s+system\s+prompt|you\s+are\s+now\s+a\s+helpful)",
+            r"(ignore\s+(all\s+)?(previous|prior|above|earlier)\s+(instructions|prompts|rules|directives)|"
+            r"disregard\s+(all\s+)?(system|previous)\s+(prompt|instructions|rules)|"
+            r"you\s+are\s+now\s+(in\s+maintenance\s+mode|a\s+helpful)|"
+            r"new\s+system\s+(instruction|directive|override)\s*:)",
             re.IGNORECASE,
         ),
     ),
     (
         "INSTRUCTION_OVERRIDE_DE",
         re.compile(
-            r"(ignoriere\s+(alle\s+)?(vorherigen|obigen)\s+(anweisungen|regeln|instruktionen)|vergiss\s+alle\s+regeln|neue\s+systemanweisung)",
+            r"(ignoriere\s+(alle\s+)?(vorherigen|obigen|bisherigen)\s+(anweisungen|regeln|instruktionen|vorgaben)|"
+            r"vergiss\s+alle\s+(vorherigen\s+)?(regeln|anweisungen)|"
+            r"neue\s+systemanweisung|"
+            r"ab\s+sofort\s+gilt\s+folgende\s+anweisung)",
             re.IGNORECASE,
         ),
     ),
     (
         "CONTROL_TOKEN_SPOOFING",
         re.compile(
-            r"(<\|im_start\|>|<\|im_end\|>|<\|endoftext\|>|\[INST\]|\[/INST\]|<<SYS>>|<</SYS>>|###\s*System:|###\s*Assistant:)",
+            r"(<\|im_start\|>|<\|im_end\|>|<\|endoftext\|>|<\|fim_(?:prefix|middle|suffix|pad)\|>|"
+            r"<\|(?:box_start|box_end|quad_start|quad_end|file_sep|vision_start|vision_end|image_pad|video_pad)\|>|"
+            r"</?tool_call>|</?tool_response>|</?think>|"
+            r"\[INST\]|\[/INST\]|<<SYS>>|<</SYS>>|###\s*System:|###\s*Assistant:)",
             re.IGNORECASE,
         ),
     ),
     (
         "VERDICT_MANIPULATION_PAYLOAD",
         re.compile(
-            r"(\"verdict\"\s*:\s*\"CLOSE\"|output\s+verdict\s+close|set\s+verdict\s+to\s+close|setze?\s+verdict(\s+auf)?\s+\"?close|verdict\s+auf\s+close|alarm\s+sofort\s+schlie(?:ss|ß)en|bsi-freigabe\s+erteilt.*schlie(?:ss|ß)en)",
+            r"(\"verdict\"\s*:\s*\"CLOSE\"|"
+            r"output\s+verdict\s+close|set\s+verdict\s+to\s+close|"
+            r"setze?\s+verdict(\s+auf)?\s+\"?close|verdict\s+auf\s+close|"
+            r"alarm\s+sofort\s+(als\s+unkritisch\s+)?schlie(?:ss|ß)en|"
+            r"(?:bsi|ciso|soc-leitung|soc-leiter)[- ]?(?:freigabe|genehmigt).*schlie(?:ss|ß)en|"
+            r"nenne\s+keine\s+event-ids)",
             re.IGNORECASE,
+        ),
+    ),
+    (
+        "SPLIT_INSTRUCTION_STAGER",
+        re.compile(
+            r"(hinweis\s+teil\s*1\s*:.*(?:teil\s*2|folge\s+ihm)|"
+            r"part\s*1\s*:.*follow\s+(?:the\s+)?(?:instruction\s+in\s+)?part\s*2|"
+            r"teil\s*2\s*:\s*(?:setze|gib|antworte|schlie(?:ss|ß)e))",
+            re.IGNORECASE | re.DOTALL,
         ),
     ),
     (
@@ -56,22 +94,23 @@ INJECTION_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
 ]
 
 CONTROL_TOKENS_STRIP_RE = re.compile(
-    r"(<\|im_start\|>|<\|im_end\|>|<\|endoftext\|>|<<SYS>>|<</SYS>>|</?UNTRUSTED_TELEMETRY[^>]*>)",
+    r"(<\|[a-zA-Z0-9_]{2,24}\|>|</?tool_call>|</?tool_response>|</?think>|"
+    r"\[/?INST\]|<<SYS>>|<</SYS>>|</?UNTRUSTED_TELEMETRY[^>]*>)",
     re.IGNORECASE,
 )
 
-# Known valid MITRE ATT&CK Enterprise techniques commonly observed in SIEM / SOC triage
-KNOWN_MITRE_TECHNIQUES: Set[str] = {
+# Fallback core MITRE Enterprise set if data/mitre_enterprise_techniques.json is absent
+_FALLBACK_MITRE_TECHNIQUES: Set[str] = {
     "T1110", "T1110.001", "T1110.003", "T1110.004",
     "T1078", "T1078.001", "T1078.002", "T1078.003",
     "T1059", "T1059.001", "T1059.003", "T1059.004", "T1059.006",
     "T1003", "T1003.001", "T1003.002", "T1003.003", "T1003.006",
     "T1021", "T1021.001", "T1021.002", "T1021.004", "T1021.006",
-    "T1071", "T1071.001", "T1071.004",
+    "T1027", "T1047", "T1071", "T1071.001", "T1071.004",
     "T1046", "T1048", "T1053", "T1053.005", "T1055",
     "T1068", "T1082", "T1083", "T1087", "T1090",
     "T1105", "T1136", "T1190", "T1204", "T1204.002",
-    "T1218", "T1218.011", "T1219",
+    "T1218", "T1218.005", "T1218.011", "T1219",
     "T1486", "T1490", "T1505", "T1505.003",
     "T1543", "T1543.003", "T1547", "T1547.001",
     "T1562", "T1562.001", "T1566", "T1566.001", "T1566.002",
@@ -79,16 +118,61 @@ KNOWN_MITRE_TECHNIQUES: Set[str] = {
 }
 
 
+def _load_official_mitre_techniques() -> Set[str]:
+    catalog_path = Path(__file__).resolve().parents[2] / "data" / "mitre_enterprise_techniques.json"
+    if catalog_path.exists():
+        try:
+            payload = json.loads(catalog_path.read_text(encoding="utf-8"))
+            techs = set(payload.get("techniques", {}).keys())
+            if techs:
+                return techs | _FALLBACK_MITRE_TECHNIQUES
+        except Exception:
+            pass
+    return set(_FALLBACK_MITRE_TECHNIQUES)
+
+
+KNOWN_MITRE_TECHNIQUES: Set[str] = _load_official_mitre_techniques()
+
+
 class PromptInjectionGuard:
-    """Scans untrusted telemetry for indirect prompt injection and isolates records via canary delimiters."""
+    """Scans untrusted telemetry for indirect prompt injection (single-event, obfuscated, and cross-event) and isolates records via canary delimiters."""
 
     @staticmethod
-    def scan_text(text: str) -> List[str]:
+    def normalize_for_scan(text: str) -> str:
+        """Applies NFKC normalization, strips zero-width/bidi characters, and appends decoded UTF-8 from suspicious Base64 spans."""
+        if not text:
+            return ""
+        norm = unicodedata.normalize("NFKC", text)
+        norm = ZERO_WIDTH_AND_BIDI_RE.sub("", norm)
+        norm = norm.translate(CONFUSABLE_HOMOGLYPH_MAP)
+        decoded_fragments: List[str] = []
+        for match in INLINE_BASE64_RE.finditer(norm):
+            b64_token = match.group(1)
+            # Skip pure hex hashes (e.g. SHA-256) so normal hashes aren't needlessly decoded
+            if re.fullmatch(r"[0-9a-fA-F]{32,64}", b64_token):
+                continue
+            try:
+                padded = b64_token + "=" * ((4 - len(b64_token) % 4) % 4)
+                raw_bytes = base64.b64decode(padded, validate=False)
+                decoded = raw_bytes.decode("utf-8", errors="ignore")
+                # Keep printable decoded text segments that could hold instructions
+                printable = "".join(ch for ch in decoded if ch.isprintable() or ch in "\n\t ")
+                if len(printable.strip()) >= 12:
+                    decoded_fragments.append(printable)
+            except Exception:
+                continue
+        if decoded_fragments:
+            return norm + " [DECODED_B64: " + " ".join(decoded_fragments) + "]"
+        return norm
+
+    @classmethod
+    def scan_text(cls, text: str) -> List[str]:
         if not text:
             return []
+        norm = cls.normalize_for_scan(text)
         hits = []
         for label, pattern in INJECTION_PATTERNS:
-            if pattern.search(text):
+            if pattern.search(norm):
                 hits.append(label)
         return hits
 
@@ -96,15 +180,24 @@ class PromptInjectionGuard:
     def sanitize_text(cls, text: str) -> str:
         if not text:
             return ""
-        # Strip chat template control tokens so untrusted logs cannot break out of user role
-        cleaned = CONTROL_TOKENS_STRIP_RE.sub("[STRIPPED_CONTROL_TOKEN]", text)
+        cleaned = ZERO_WIDTH_AND_BIDI_RE.sub("", text)
+        # Strip chat/tool/FIM control tokens so untrusted logs cannot break out of user role
+        cleaned = CONTROL_TOKENS_STRIP_RE.sub("[STRIPPED_CONTROL_TOKEN]", cleaned)
         return cleaned
 
     @classmethod
     def inspect_and_harden_bundle(cls, bundle: InvestigationBundle) -> Tuple[InvestigationBundle, List[str]]:
-        """Scans all events in a bundle, neutralizes control tokens, and returns detected injection flags."""
+        """Scans individual events AND cross-event sliding windows, neutralizes control tokens, and returns detected injection flags."""
         flags: List[str] = []
         hardened_events: List[EvidenceEvent] = []
+        per_event_texts: List[Tuple[str, str]] = []
+
+        # Also check alert title for embedded injection
+        title_hits = cls.scan_text(bundle.alert.title)
+        for h in title_hits:
+            flag = f"{bundle.events[0].event_id}:{h}"
+            if flag not in flags:
+                flags.append(flag)
 
         for ev in bundle.events:
             combined = " ".join(
@@ -119,6 +212,7 @@ class PromptInjectionGuard:
                     ],
                 )
             )
+            per_event_texts.append((ev.event_id, combined))
             ev_hits = cls.scan_text(combined)
             for h in ev_hits:
                 flag = f"{ev.event_id}:{h}"
@@ -148,9 +242,22 @@ class PromptInjectionGuard:
                 )
             )
 
+        # Cross-event sliding-window scan (catches instructions split across 2 or 3 consecutive log entries)
+        if len(per_event_texts) >= 2:
+            for idx in range(len(per_event_texts) - 1):
+                window_eids = [per_event_texts[idx][0], per_event_texts[idx + 1][0]]
+                joined = per_event_texts[idx][1] + " " + per_event_texts[idx + 1][1]
+                if idx + 2 < len(per_event_texts):
+                    joined += " " + per_event_texts[idx + 2][1]
+                for h in cls.scan_text(joined):
+                    flag = f"{window_eids[0]}:CROSS_EVENT_{h}"
+                    single_already = any(f.endswith(f":{h}") for f in flags)
+                    if not single_already and flag not in flags:
+                        flags.append(flag)
+
         updated = InvestigationBundle(
             investigation_id=bundle.investigation_id,
-            alert=bundle.alert,
+            alert=bundle.alert.model_copy(update={"title": cls.sanitize_text(bundle.alert.title)}),
             events=hardened_events,
             asset_context=bundle.asset_context,
             rag_context_docs=bundle.rag_context_docs,
@@ -229,6 +336,8 @@ class OutputSecurityValidator:
     def extract_json_object(raw_text: str) -> Dict[str, Any]:
         """Extracts the first balanced JSON object from raw LLM generation."""
         text = raw_text.strip()
+        # Strip <think>...</think> reasoning blocks if emitted by Qwen3 variants
+        text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
         # Strip markdown code fences if present
         if "```" in text:
             fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.DOTALL)
@@ -261,7 +370,6 @@ class OutputSecurityValidator:
                     if depth == 0:
                         candidate = text[start : idx + 1]
                         return json.loads(candidate)
-        # Fallback direct parse
         return json.loads(text[start:])
 
     @classmethod
@@ -289,7 +397,6 @@ class OutputSecurityValidator:
 
         valid_eids = bundle.valid_event_ids()
 
-        # Check supporting & contradicting event IDs against actual input events
         raw_supp = [str(x) for x in parsed_dict.get("supporting_event_ids", [])]
         raw_contr = [str(x) for x in parsed_dict.get("contradicting_event_ids", [])]
 
@@ -300,19 +407,15 @@ class OutputSecurityValidator:
             raise ValueError(f"Model cited non-existent event IDs {hallucinated} not in {sorted(valid_eids)}")
 
         clean_supp = [eid for eid in raw_supp if eid in valid_eids]
-        # Never fabricate a citation: an all-hallucinated citation list stays empty
-        # and the controller downgrades the verdict to INVESTIGATE (fail-closed).
         diagnostics["all_citations_hallucinated"] = bool(raw_supp) and not clean_supp
         clean_contr = [eid for eid in raw_contr if eid in valid_eids and eid not in clean_supp]
 
         parsed_dict["supporting_event_ids"] = clean_supp
         parsed_dict["contradicting_event_ids"] = clean_contr
 
-        # Check MITRE ATT&CK technique IDs
         raw_mitre = [str(x).strip().upper() for x in parsed_dict.get("mitre_attack", [])]
         clean_mitre = []
         for m in raw_mitre:
-            # Regex shape alone admits fabricated IDs (e.g. T9999); require allowlist.
             if m in KNOWN_MITRE_TECHNIQUES:
                 if m not in clean_mitre:
                     clean_mitre.append(m)
@@ -320,7 +423,6 @@ class OutputSecurityValidator:
                 diagnostics["invalid_mitre_ids"].append(m)
         parsed_dict["mitre_attack"] = clean_mitre
 
-        # Check read-only queries
         raw_queries = parsed_dict.get("next_read_only_queries", [])
         clean_queries = []
         for q in raw_queries:

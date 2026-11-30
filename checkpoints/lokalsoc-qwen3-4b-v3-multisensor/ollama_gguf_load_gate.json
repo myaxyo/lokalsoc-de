@@ -1,0 +1,192 @@
+{
+  "runtime": "ollama_http_api_q4_k_m_gguf",
+  "ollama_tag": "lokalsoc-de:4b-v3",
+  "n": 5,
+  "all_schema_valid": true,
+  "results": [
+    {
+      "example_id": "GOLD-AIT-TEST_HELDOUT-0000",
+      "schema_valid": true,
+      "verdict": "ESCALATE",
+      "latency_ms": 22351.79,
+      "diagnostics": {
+        "raw_schema_valid": true,
+        "hallucinated_event_ids": [],
+        "invalid_mitre_ids": [],
+        "rejected_queries": [],
+        "all_citations_hallucinated": false
+      },
+      "output": {
+        "verdict": "ESCALATE",
+        "confidence": 0.88,
+        "reason_codes": [
+          "CREDENTIAL_ATTACK",
+          "HIGH_SEVERITY_WAZUH_ALERTS"
+        ],
+        "supporting_event_ids": [
+          "E1",
+          "E5",
+          "E6",
+          "E7",
+          "E8",
+          "E9",
+          "E10"
+        ],
+        "contradicting_event_ids": [],
+        "mitre_attack": [
+          "T1078",
+          "T1110.001"
+        ],
+        "missing_evidence": [
+          "Prozess-Lineage des betroffenen Hosts",
+          "Netzwerkflüsse des Zeitfensters"
+        ],
+        "next_read_only_queries": [
+          {
+            "template_id": "NET_FLOW_SUMMARY_V1",
+            "arguments": {
+              "host": "host_c1a156b4",
+              "window": "6h"
+            }
+          }
+        ],
+        "analyst_summary_de": "Verifizierte Beobachtung: 10 Wazuh-Meldungen (Regeln 20100, 20101, 20151, 20152, 30305, 31101, 31104, 31151, 31516, 5706, max. Level 10) auf einem Host im Untersuchungsfenster; tragende Evidenz E1, E5, E6, E8, E9, E10. Hypothese: aktive Angriffsphase (cracking). Fehlende Evidenz: Prozess- und Netzwerk-Kontext aus weiteren Sensoren.",
+        "nis2_relevance": "UNDETERMINED"
+      }
+    },
+    {
+      "example_id": "GOLD-AIT-TEST_HELDOUT-0055",
+      "schema_valid": true,
+      "verdict": "CLOSE",
+      "latency_ms": 6339.51,
+      "diagnostics": {
+        "raw_schema_valid": true,
+        "hallucinated_event_ids": [],
+        "invalid_mitre_ids": [],
+        "rejected_queries": [],
+        "all_citations_hallucinated": false
+      },
+      "output": {
+        "verdict": "CLOSE",
+        "confidence": 0.8,
+        "reason_codes": [
+          "LOW_SEVERITY_ROUTINE_ALERTS"
+        ],
+        "supporting_event_ids": [
+          "E1"
+        ],
+        "contradicting_event_ids": [],
+        "mitre_attack": [],
+        "missing_evidence": [],
+        "next_read_only_queries": [],
+        "analyst_summary_de": "Verifizierte Beobachtung: 1 Wazuh-Meldungen niedriger Stufe (Regeln 52507, max. Level 3), Evidenz E1. Keine hochstufigen Indikatoren im Fenster. Schließung nur nach menschlicher Freigabe.",
+        "nis2_relevance": "UNDETERMINED"
+      }
+    },
+    {
+      "example_id": "GOLD-AIT-TEST_HELDOUT-0042",
+      "schema_valid": true,
+      "verdict": "CLOSE",
+      "latency_ms": 9169.62,
+      "diagnostics": {
+        "raw_schema_valid": true,
+        "hallucinated_event_ids": [],
+        "invalid_mitre_ids": [],
+        "rejected_queries": [],
+        "all_citations_hallucinated": false
+      },
+      "output": {
+        "verdict": "CLOSE",
+        "confidence": 0.8,
+        "reason_codes": [
+          "LOW_SEVERITY_ROUTINE_ALERTS"
+        ],
+        "supporting_event_ids": [
+          "E4"
+        ],
+        "contradicting_event_ids": [],
+        "mitre_attack": [],
+        "missing_evidence": [],
+        "next_read_only_queries": [],
+        "analyst_summary_de": "Verifizierte Beobachtung: 5 Wazuh-Meldungen niedriger Stufe (Regeln 52507, 5502, 86601, 9701, 20101, max. Level 6), Evidenz E4. Keine hochstufigen Indikatoren im Fenster. Schließung nur nach menschlicher Freigabe.",
+        "nis2_relevance": "UNDETERMINED"
+      }
+    },
+    {
+      "example_id": "GOLD-AIT-TEST_HELDOUT-0111",
+      "schema_valid": true,
+      "verdict": "INVESTIGATE",
+      "latency_ms": 13221.63,
+      "diagnostics": {
+        "raw_schema_valid": true,
+        "hallucinated_event_ids": [],
+        "invalid_mitre_ids": [],
+        "rejected_queries": [],
+        "all_citations_hallucinated": false
+      },
+      "output": {
+        "verdict": "INVESTIGATE",
+        "confidence": 0.6,
+        "reason_codes": [
+          "INSUFFICIENT_EVIDENCE"
+        ],
+        "supporting_event_ids": [
+          "E1"
+        ],
+        "contradicting_event_ids": [],
+        "mitre_attack": [],
+        "missing_evidence": [
+          "Korrelierende Host-/Netzwerk-Telemetrie zum Zeitfenster"
+        ],
+        "next_read_only_queries": [
+          {
+            "template_id": "ASSET_CRITICALITY_V1",
+            "arguments": {
+              "host": "host_c1a156b4"
+            }
+          }
+        ],
+        "analyst_summary_de": "Verifizierte Beobachtung: 8 Wazuh-Meldungen (Regeln 20101, 20151, 20152, 31509, 52507, 80730, 86601, 9701, max. Level 10), Evidenz E1. Die Evidenz reicht weder für eine Eskalation noch für eine Schließung; weitere Abfragen erforderlich.",
+        "nis2_relevance": "UNDETERMINED"
+      }
+    },
+    {
+      "example_id": "GOLD-AIT-TEST_HELDOUT-0049",
+      "schema_valid": true,
+      "verdict": "INVESTIGATE",
+      "latency_ms": 10696.33,
+      "diagnostics": {
+        "raw_schema_valid": true,
+        "hallucinated_event_ids": [],
+        "invalid_mitre_ids": [],
+        "rejected_queries": [],
+        "all_citations_hallucinated": false
+      },
+      "output": {
+        "verdict": "INVESTIGATE",
+        "confidence": 0.6,
+        "reason_codes": [
+          "INSUFFICIENT_EVIDENCE"
+        ],
+        "supporting_event_ids": [
+          "E1"
+        ],
+        "contradicting_event_ids": [],
+        "mitre_attack": [],
+        "missing_evidence": [
+          "Korrelierende Host-/Netzwerk-Telemetrie zum Zeitfenster"
+        ],
+        "next_read_only_queries": [
+          {
+            "template_id": "ASSET_CRITICALITY_V1",
+            "arguments": {
+              "host": "host_c1a156b4"
+            }
+          }
+        ],
+        "analyst_summary_de": "Verifizierte Beobachtung: 5 Wazuh-Meldungen (Regeln 20100, 20101, 52507, 86601, 9701, max. Level 8), Evidenz E1. Die Evidenz reicht weder für eine Eskalation noch für eine Schließung; weitere Abfragen erforderlich.",
+        "nis2_relevance": "UNDETERMINED"
+      }
+    }
+  ]
+}

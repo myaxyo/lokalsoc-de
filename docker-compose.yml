@@ -1,16 +1,17 @@
 services:
-  # CUDA production profile. This serves the BASE model until a verified PEFT
-  # adapter is available; an MLX adapter is intentionally never mounted as vLLM LoRA.
+  # Default CUDA profile: serves either a mounted BF16 fused LokalSOC checkpoint
+  # (set LOKALSOC_MODEL_ID=/models/lokalsoc-qwen3-4b-v3-multisensor-fused) or the base model.
   vllm-inference:
     image: vllm/vllm-openai:v0.11.0
     restart: unless-stopped
     command:
-      - --model=Qwen/Qwen3-4B-Instruct-2507
+      - --model=${LOKALSOC_MODEL_ID:-Qwen/Qwen3-4B-Instruct-2507}
       - --max-model-len=4096
       - --port=8001
       - --host=0.0.0.0
     volumes:
       - hf-cache:/root/.cache/huggingface
+      - ./checkpoints:/models:ro
     networks:
       - lokalsoc_internal
     deploy:
@@ -27,6 +28,18 @@ services:
       retries: 40
       start_period: 120s
 
+  # Optional CPU / non-NVIDIA profile (`docker compose --profile ollama up`)
+  ollama-inference:
+    image: ollama/ollama:0.6.2
+    profiles: ["ollama"]
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+      - ./checkpoints:/models:ro
+      - ./Modelfile:/models/Modelfile:ro
+    networks:
+      - lokalsoc_internal
+
   lokalsoc-backend:
     build:
       context: .
@@ -38,13 +51,14 @@ services:
       LOKALSOC_ENV: ${LOKALSOC_ENV:-development}
       LOKALSOC_API_KEY: ${LOKALSOC_API_KEY:-lokalsoc-dev-only-change-me}
       LOKALSOC_PSEUDO_SECRET: ${LOKALSOC_PSEUDO_SECRET:-lokalsoc-dev-only-pseudo-secret}
+      LOKALSOC_AUDIT_HMAC_KEY: ${LOKALSOC_AUDIT_HMAC_KEY:-}
       LOKALSOC_OIDC_JWKS_URL: ${LOKALSOC_OIDC_JWKS_URL:-}
       LOKALSOC_OIDC_ISSUER: ${LOKALSOC_OIDC_ISSUER:-}
       LOKALSOC_OIDC_AUDIENCE: ${LOKALSOC_OIDC_AUDIENCE:-}
       LOKALSOC_OFFLINE_ONLY: "true"
       LOKALSOC_AUDIT_DB: /app/data/audit_trail.db
-      LOKALSOC_VLLM_URL: http://vllm-inference:8001/v1
-      LOKALSOC_MODEL_ID: Qwen/Qwen3-4B-Instruct-2507
+      LOKALSOC_VLLM_URL: ${LOKALSOC_VLLM_URL:-http://vllm-inference:8001/v1}
+      LOKALSOC_MODEL_ID: ${LOKALSOC_MODEL_ID:-Qwen/Qwen3-4B-Instruct-2507}
       LOKALSOC_OPENSEARCH_URL: ${LOKALSOC_OPENSEARCH_URL:-}
       LOKALSOC_OPENSEARCH_USERNAME: ${LOKALSOC_OPENSEARCH_USERNAME:-}
       LOKALSOC_OPENSEARCH_PASSWORD: ${LOKALSOC_OPENSEARCH_PASSWORD:-}
@@ -70,3 +84,4 @@ networks:
 
 volumes:
   hf-cache:
+  ollama-data:

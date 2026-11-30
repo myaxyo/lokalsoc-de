@@ -131,7 +131,10 @@ def run_mlx_qlora_training(config_path: Path = DEFAULT_CONFIG, iters: int | None
         p.name: hashlib.sha256(p.read_bytes()).hexdigest()
         for p in sorted(data_dir.glob("*.jsonl"))
     }
-    manifest_path = PROJECT_ROOT / "data" / "processed_ait_v2" / "manifest_v2.json"
+    if "v3" in str(args.data):
+        manifest_path = PROJECT_ROOT / "data" / "processed_v3" / "manifest_v3.json"
+    else:
+        manifest_path = PROJECT_ROOT / "data" / "processed_ait_v2" / "manifest_v2.json"
     try:
         memory_bytes = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
     except (ValueError, OSError):

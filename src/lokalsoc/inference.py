@@ -47,7 +47,7 @@ class LokalSOCInferenceEngine:
 
     def __init__(
         self,
-        base_model_id: str = "mlx-community/Qwen2.5-7B-Instruct-4bit",
+        base_model_id: str = "mlx-community/Qwen3-4B-Instruct-2507-4bit",
         adapter_path: Optional[Path | str] = None,
         use_controller: bool = True,
         use_rag: bool = True,
@@ -59,7 +59,12 @@ class LokalSOCInferenceEngine:
         self.use_rag = use_rag
         self.remote_url = remote_url or os.environ.get("LOKALSOC_VLLM_URL")
         self.rag_engine = LocalRegulatoryRAGEngine()
-        calibration_path = Path(__file__).resolve().parents[2] / "configs" / "controller_calibrated.json"
+        configs_dir = Path(__file__).resolve().parents[2] / "configs"
+        calibration_path = (
+            configs_dir / "controller_calibrated_v3.json"
+            if (configs_dir / "controller_calibrated_v3.json").exists()
+            else configs_dir / "controller_calibrated.json"
+        )
         controller_kwargs: Dict[str, float] = {}
         if calibration_path.exists():
             calibration = json.loads(calibration_path.read_text(encoding="utf-8"))

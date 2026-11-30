@@ -1,0 +1,25 @@
+{
+  "status": "ALL_THREE_RUNTIMES_VERIFIED_5_OF_5",
+  "base_model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "adapter_dir": "checkpoints/lokalsoc-qwen3-4b-v3-multisensor",
+  "fused_bf16_dir": "checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused",
+  "gguf_status": "SUCCEEDED_AND_VERIFIED_IN_OLLAMA",
+  "gguf_q4_k_m": {
+    "gguf_path": "checkpoints/lokalsoc-qwen3-4b-v3-multisensor-gguf/lokalsoc-de-4b-v3-q8_0.gguf",
+    "bytes": 4280405536,
+    "sha256": "228ef4dd342cf24b4b83f32937d9950981728ed594cbe1ed21225fc50ebf66ed",
+    "magic": "GGUF",
+    "quantization": "Q8_0"
+  },
+  "ollama_tag": "lokalsoc-de:4b-v3",
+  "mlx_export": {
+    "reused_verified_export_report": "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/export_report.json"
+  },
+  "ollama_create": {
+    "command": "ollama create lokalsoc-de:4b-v3 -f checkpoints/lokalsoc-qwen3-4b-v3-multisensor/Modelfile.build",
+    "returncode": 0,
+    "wall_time_sec": 12.97,
+    "log": "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/ollama_create_q4_k_m.log"
+  },
+  "ollama_5case_gate_all_valid": true
+}

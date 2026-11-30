@@ -44,6 +44,7 @@ def main() -> None:
     parser.add_argument("--max-tokens", type=int, default=300)
     parser.add_argument("--out", type=Path, default=ROOT / "data/german_summary_scores_qwen3.json")
     parser.add_argument("--samples-dir", type=Path, default=ROOT / "data/german_summary_samples_qwen3")
+    parser.add_argument("--resume", action="store_true", help="Reuse already-scored rows when example_id and summary match")
     args = parser.parse_args()
 
     examples = {ex.example_id: ex for ex in (DatasetExample.model_validate(json.loads(line)) for line in args.gold.read_text(encoding="utf-8").splitlines() if line)}
@@ -63,10 +64,26 @@ def main() -> None:
     judge = LokalSOCInferenceEngine(base_model_id=args.judge_model, use_controller=False, use_rag=False)
     report_systems = {}
     for system in "ABCD":
+        existing_by_id: dict[str, dict[str, Any]] = {}
+        existing_file = args.samples_dir / f"{system}.jsonl"
+        if args.resume and existing_file.exists():
+            existing_by_id = {
+                r["example_id"]: r
+                for r in (json.loads(line) for line in existing_file.read_text(encoding="utf-8").splitlines() if line.strip())
+                if r.get("parse_valid")
+            }
         scored_rows = []
         for index, example_id in enumerate(selected_ids):
             ex = examples[example_id]
             row = predictions[system][example_id]
+            cached = existing_by_id.get(example_id)
+            if (
+                cached
+                and cached.get("summary") == row["analyst_summary_de"]
+                and cached.get("supporting_event_ids") == row["supporting_event_ids"]
+            ):
+                scored_rows.append(cached)
+                continue
             events = [
                 {"event_id": event.event_id, "timestamp": event.timestamp, "severity": event.severity,
                  "message": event.message[:1200], "command_line": (event.command_line or "")[:600]}

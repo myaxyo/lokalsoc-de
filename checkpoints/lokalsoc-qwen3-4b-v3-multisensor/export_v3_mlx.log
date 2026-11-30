@@ -1,0 +1,19 @@
+{
+  "adapter_sha256": "18e9068391b47ad68d95e97ce612a90d308fe89efab3715c26f180781b1bcb00",
+  "gguf_status": "NOT_REQUESTED",
+  "fresh_process_gates": {
+    "mlx_adapter": {
+      "command": "/Users/jon/Documents/privateProjects/secde/.venv/bin/python scripts/verify_artifact.py --model mlx-community/Qwen3-4B-Instruct-2507-4bit --adapter checkpoints/lokalsoc-qwen3-4b-v3-multisensor --samples 5 --out checkpoints/lokalsoc-qwen3-4b-v3-multisensor/artifact_load_gate.json",
+      "returncode": 0,
+      "wall_time_sec": 74.97,
+      "log": "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/verify_adapter.log"
+    },
+    "fused_mlx": {
+      "command": "/Users/jon/Documents/privateProjects/secde/.venv/bin/python scripts/verify_artifact.py --model checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused --samples 5 --out checkpoints/lokalsoc-qwen3-4b-v3-multisensor-fused/artifact_load_gate.json",
+      "returncode": 0,
+      "wall_time_sec": 98.718,
+      "log": "checkpoints/lokalsoc-qwen3-4b-v3-multisensor/verify_fused.log"
+    }
+  },
+  "wall_time_sec": 186.527
+}

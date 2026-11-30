@@ -1,0 +1,4 @@
+FROM ./lokalsoc-de-4b-v3-q8_0.gguf
+
+PARAMETER temperature 0
+PARAMETER num_ctx 4096

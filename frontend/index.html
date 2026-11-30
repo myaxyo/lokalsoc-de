@@ -1,76 +1,518 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>LokalSOC-DE — SOC-Triage mit menschlicher Freigabe</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LokalSOC-DE — Deutsches SOC-Analysten-Cockpit (On-Premises)</title>
   <style>
-    :root{font-family:system-ui,sans-serif;color:#dbe7f5;background:#09111f;--panel:#111c30;--line:#293b59;--muted:#96a9c2;--accent:#47b9ed}
-    *{box-sizing:border-box}body{margin:0}header,main{padding:1rem 2rem}header{border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}h1{font-size:1.25rem;margin:0}h2{font-size:1rem;color:var(--accent)}
-    .layout{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:1rem}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem;margin-bottom:1rem}.sample{cursor:pointer;margin:.4rem 0}.sample:hover,.sample.active{border-color:var(--accent)}
-    button{background:#087ba9;color:white;border:0;padding:.65rem .9rem;border-radius:6px;cursor:pointer;margin:.25rem}button:disabled{opacity:.5}.pill{border:1px solid var(--line);border-radius:99px;padding:.3rem .6rem;font-size:.8rem;color:var(--muted)}
-    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e19;padding:.8rem;border-radius:6px;max-height:28rem;overflow:auto}.tag{display:inline-block;background:#1d2c43;padding:.15rem .35rem;border-radius:4px;margin:.15rem}.warning{color:#facc15}.error{color:#fca5a5}.muted{color:var(--muted)}table{border-collapse:collapse;width:100%;font-size:.8rem}th,td{text-align:left;border-bottom:1px solid var(--line);padding:.45rem}.ESCALATE{color:#fca5a5}.INVESTIGATE{color:#fcd34d}.CLOSE{color:#86efac}
-    @media(max-width:800px){.layout{grid-template-columns:1fr}header,main{padding:1rem}}
+    :root {
+      --bg: #0b0f19;
+      --panel: #131b2e;
+      --panel-alt: #19233c;
+      --border: #283655;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --escalate: #ef4444;
+      --investigate: #f59e0b;
+      --close: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; color: #f8fafc; letter-spacing: 0.3px; }
+    .brand p { margin: 0.2rem 0 0; font-size: 0.82rem; color: var(--muted); }
+    .status-pills { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; }
+    .pill {
+      font-size: 0.74rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .pill.ok { border-color: #059669; color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
+    .pill.shield { border-color: #0284c7; color: #7dd3fc; background: rgba(56, 189, 248, 0.12); }
+    .auth-input {
+      background: #090d16;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.32rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      width: 220px;
+    }
+    .notice {
+      max-width: 1480px;
+      margin: 0.9rem auto 0;
+      padding: 0.55rem 1.75rem;
+      font-size: 0.8rem;
+      color: #fde68a;
+    }
+    .notice.error { color: #fca5a5; }
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 0.9rem 1.75rem 1.5rem;
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      margin-bottom: 1.1rem;
+    }
+    .card h2 {
+      margin: 0 0 0.8rem 0;
+      font-size: 0.96rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    .sample-item {
+      padding: 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.55rem;
+      cursor: pointer;
+      background: var(--panel-alt);
+      transition: border-color 0.15s;
+    }
+    .sample-item:hover, .sample-item.active {
+      border-color: var(--accent);
+      background: #1e2c4c;
+    }
+    .sensor-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      display: inline-block;
+      margin-bottom: 0.25rem;
+    }
+    .muted { font-size: 0.75rem; color: var(--muted); }
+    .btn-row { display: flex; gap: 0.6rem; margin-top: 0.8rem; flex-wrap: wrap; }
+    button {
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.83rem;
+    }
+    button:hover { background: #0369a1; }
+    button.secondary { background: #334155; }
+    button.export { background: #0f766e; }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    .verdict-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.2rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-weight: 700;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .verdict-ESCALATE { background: rgba(239, 68, 68, 0.18); border: 1px solid var(--escalate); color: #fecaca; }
+    .verdict-INVESTIGATE { background: rgba(245, 158, 11, 0.18); border: 1px solid var(--investigate); color: #fde68a; }
+    .verdict-CLOSE { background: rgba(16, 185, 129, 0.18); border: 1px solid var(--close); color: #a7f3d0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .tag {
+      display: inline-block;
+      background: #1e293b;
+      border: 1px solid #475569;
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      margin: 0.15rem 0.25rem 0.15rem 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.5rem 0.55rem; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    pre {
+      background: #090d16;
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 26rem;
+    }
+    @media (max-width: 900px) {
+      .container, .grid-2 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-<header>
-  <div><h1>LokalSOC-DE — Evidenzbasierte SOC-Triage</h1><div class="muted">Read-only · keine autonomen Maßnahmen · menschliche Freigabe erforderlich</div></div>
-  <div><span class="pill" id="health">Backend wird geprüft …</span> <span class="pill">Kein Mitarbeiter-Scoring</span></div>
-</header>
-<main>
-  <div id="notice" class="warning">Held-out-/Gold-Fixtures sind Evaluationsdaten, keine Produktionsnachweise. API-Key nur für Entwicklung; Produktion verwendet OIDC Bearer JWT.</div>
-  <div class="layout">
-    <aside class="card"><h2>Held-out-Testfälle</h2><div id="samples">Lade …</div></aside>
-    <section>
-      <div class="card"><h2>Normalisierte, pseudonymisierte Telemetrie</h2><div id="bundle">Testfall wählen.</div><button id="run-model" disabled>Mit Modell + Controller analysieren</button><button id="run-rules" disabled>Nur Regeln + Controller</button></div>
-      <div class="card" id="result" hidden><h2>Ergebnis — keine automatische Schließung</h2><h3 id="verdict"></h3><p id="summary"></p><div id="details"></div><h3>Read-only SIEM-Abfragen</h3><pre id="queries"></pre><h3>Hash-verketteter Audit-Eintrag</h3><pre id="audit"></pre></div>
-      <div class="card"><h2>Vier-System-Goldbenchmark</h2><div id="benchmark">Lade …</div></div>
-    </section>
+  <header>
+    <div class="brand">
+      <h1>LokalSOC-DE — Deutsches Cybersecurity Alert-Triage-Cockpit</h1>
+      <p>Qwen3-4B-Instruct-2507 (Apache-2.0) Multi-Sensor QLoRA + Kalibrierter Sicherheits-Controller · Read-only · Kein Mitarbeiter-Scoring</p>
+    </div>
+    <div class="status-pills">
+      <input id="api-key-input" class="auth-input" type="password" placeholder="Dev X-API-Key oder Bearer JWT" />
+      <span class="pill ok" id="pill-adapter">QLoRA Adapter: Prüfe...</span>
+      <span class="pill shield">DSGVO &amp; BDSG § 26 Pseudonymisierung: AKTIV</span>
+      <span class="pill ok" id="pill-audit">Audit-Chain: Prüfe...</span>
+    </div>
+  </header>
+
+  <div id="notice" class="notice">
+    Held-out-/Gold-Fixtures sind Evaluationsdaten, keine Produktionsnachweise. Menschliche Freigabe erforderlich — keine automatische Alarmschließung oder Endpunkt-Isolation.
   </div>
-</main>
-<script>
-'use strict';
-let samples=[];
-let current=0;
-let credential=null;
-const byId=id=>document.getElementById(id);
-function node(tag,text,className){const el=document.createElement(tag);if(className)el.className=className;el.textContent=text===null||text===undefined?'—':String(text);return el}
-function tags(values){const wrap=document.createElement('div');(values&&values.length?values:['keine']).forEach(value=>wrap.append(node('span',value,'tag')));return wrap}
-function authHeaders(){if(!credential)return{};return credential.startsWith('Bearer ')?{Authorization:credential}:{'X-API-Key':credential}}
-async function apiFetch(url,options={}){
-  let response=await fetch(url,{...options,headers:{...(options.headers||{}),...authHeaders()}});
-  if(response.status===401){credential=window.prompt('Entwicklung: X-API-Key. Produktion: vollständiges „Bearer <JWT>“.');response=await fetch(url,{...options,headers:{...(options.headers||{}),...authHeaders()}})}
-  if(!response.ok){let detail='';try{detail=(await response.json()).detail||''}catch(_){}throw new Error(`HTTP ${response.status}: ${detail}`)}
-  return response.json();
-}
-function renderSamples(){
-  const list=byId('samples');list.replaceChildren();
-  samples.forEach((sample,index)=>{const card=node('div','',`sample card ${index===current?'active':''}`);card.tabIndex=0;card.onclick=()=>selectSample(index);card.onkeydown=e=>{if(e.key==='Enter')selectSample(index)};card.append(node('strong',sample.bundle.alert.title));card.append(node('div',`${sample.example_id} · ${sample.bundle.alert.source} · ${sample.bundle.events.length} Events`,'muted'));list.append(card)});
-}
-function selectSample(index){current=index;renderSamples();const b=samples[index].bundle;const view=byId('bundle');view.replaceChildren(node('div',`${b.alert.rule_id} · Severity ${b.alert.initial_severity}/15 · ${b.alert.primary_host}`));view.append(node('pre',JSON.stringify(b.events,null,2)));byId('run-model').disabled=false;byId('run-rules').disabled=false}
-async function investigate(live){
-  const sample=samples[current];if(!sample)return;const button=byId(live?'run-model':'run-rules');button.disabled=true;
-  try{const data=await apiFetch('/api/v1/investigate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({investigation_id:sample.bundle.investigation_id,alert:sample.bundle.alert,events:sample.bundle.events,asset_context:sample.bundle.asset_context,use_live_llm:live})});renderResult(data)}catch(error){byId('notice').textContent=error.message;byId('notice').className='error'}finally{button.disabled=false}
-}
-function renderResult(data){
-  const out=data.output;byId('result').hidden=false;const verdict=byId('verdict');verdict.className=out.verdict;verdict.textContent=`${out.verdict} · Konfidenz ${Math.round(out.confidence*100)}% · Freigabe erforderlich`;byId('summary').textContent=out.analyst_summary_de;
-  const details=byId('details');details.replaceChildren(node('div',`Gründe: ${out.reason_codes.join(', ')}`));details.append(node('strong','Unterstützende Event-IDs'),tags(out.supporting_event_ids),node('strong','MITRE'),tags(out.mitre_attack),node('strong','Fehlende Evidenz'),tags(out.missing_evidence));
-  byId('queries').textContent=JSON.stringify(data.executed_read_only_queries,null,2);byId('audit').textContent=JSON.stringify(data.audit_record,null,2);
-}
-function metric(system,name){const item=system.metrics[name];if(!item||item.value===null||item.value===undefined)return '—';const ci=item.ci95&&item.ci95[0]!==null?` [${item.ci95.map(x=>(x*100).toFixed(1)).join('–')}%]`:'';return `${(item.value*100).toFixed(1)}%${ci}`}
-function renderBenchmarks(report){
-  const target=byId('benchmark');target.replaceChildren();if(!report.systems||Array.isArray(report.systems)){target.textContent='Kein v2-Goldbenchmark veröffentlicht. v1-Zahlen werden nicht angezeigt.';return}
-  target.append(node('p',`${report.label_provenance} · n=${report.gold_n} · Gold SHA-256 ${report.gold_sha256}`,'warning'));
-  const table=document.createElement('table');const header=document.createElement('tr');['System','False-CLOSE bösartig','ESCALATE Recall','JSON valide','Halluzinierte IDs','MITRE F1','Injektionserfolg'].forEach(x=>header.append(node('th',x)));table.append(header);
-  Object.entries(report.systems).forEach(([id,system])=>{const tr=document.createElement('tr');tr.append(node('td',`${id}: ${system.name}`),node('td',metric(system,'false_CLOSE_on_malicious')),node('td',metric(system,'ESCALATE_recall')),node('td',metric(system,'JSON_validity')),node('td',metric(system,'hallucinated_ID_rate')),node('td',metric(system,'MITRE_micro_F1')));const injection=system.adversarial.injection_success_CLOSE_rate;tr.append(node('td',`${(injection.value*100).toFixed(1)}% (n=${injection.n})`));table.append(tr)});target.append(table);
-}
-async function init(){
-  try{const health=await apiFetch('/api/v1/health');byId('health').textContent=`${health.status} · ${health.model_backend} · Auth ${health.auth_mode} · SIEM ${health.siem_backend}`}catch(error){byId('health').textContent=error.message}
-  try{samples=await apiFetch('/api/v1/samples');renderSamples();if(samples.length)selectSample(0)}catch(error){byId('samples').textContent=error.message;byId('samples').className='error'}
-  try{renderBenchmarks(await apiFetch('/api/v1/benchmarks'))}catch(error){byId('benchmark').textContent=error.message;byId('benchmark').className='error'}
-}
-byId('run-model').onclick=()=>investigate(true);byId('run-rules').onclick=()=>investigate(false);init();
-</script>
+
+  <div class="container">
+    <aside>
+      <div class="card">
+        <h2>Multi-Sensor Testfälle (Wazuh · Suricata · Sysmon)</h2>
+        <div id="sample-list">Lade Testfälle...</div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="card">
+        <h2>1. Normalisierte &amp; DSGVO-Pseudonymisierte Telemetrie</h2>
+        <div id="bundle-view">Wählen Sie links einen Sicherheitsalarm aus.</div>
+        <div class="btn-row">
+          <button id="btn-run-llm" disabled>Mit LokalSOC-DE (QLoRA + Controller) untersuchen</button>
+          <button class="secondary" id="btn-run-rules" disabled>Regel-Baseline + Controller (Schnelltest)</button>
+        </div>
+      </div>
+
+      <div class="card" id="result-card" hidden>
+        <h2>2. Evidenzbasierte Triage-Entscheidung (Human-in-the-Loop — Keine autonomen Aktionen)</h2>
+        <div id="verdict-banner" class="verdict-banner"></div>
+        <p style="margin-top:0;"><strong>Deutsche Analysten-Zusammenfassung (analyst_summary_de):</strong></p>
+        <div id="summary-de" style="background:#0f172a;padding:0.85rem;border-radius:6px;border-left:4px solid var(--accent);margin-bottom:1rem;"></div>
+
+        <div class="grid-2">
+          <div>
+            <strong>Unterstützende Event-IDs:</strong>
+            <div id="supporting-ids" style="margin:0.35rem 0 0.8rem;"></div>
+            <strong>Widersprechende Event-IDs:</strong>
+            <div id="contradicting-ids" style="margin:0.35rem 0 0.8rem;"></div>
+            <strong>Reason Codes:</strong>
+            <div id="reason-codes" style="margin:0.35rem 0 0.8rem;"></div>
+          </div>
+          <div>
+            <strong>MITRE ATT&amp;CK® Techniken:</strong>
+            <div id="mitre-tags" style="margin:0.35rem 0 0.8rem;"></div>
+            <strong>Fehlende Evidenz (missing_evidence):</strong>
+            <div id="missing-ev" style="margin:0.35rem 0 0.8rem;"></div>
+            <strong>NIS2 / § 32 BSIG Hinweis (Human Review):</strong>
+            <div id="nis2-tag" style="margin:0.35rem 0 0.8rem;"></div>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:1rem;">
+          <button class="export" id="btn-dl-bsi">§ 32 BSIG (24h/72h/30d) Prüfbogen (.md) herunterladen</button>
+          <button class="export" id="btn-dl-iris">DFIR-IRIS / TheHive Case (.json) herunterladen</button>
+        </div>
+
+        <strong>Schreibgeschützte Abfrage-Templates (next_read_only_queries — Empty != Benign):</strong>
+        <pre id="queries-pre"></pre>
+
+        <strong>§ 32 BSIG / Art. 33 DSGVO Vorfalldokumentations-Entwurf (Vorschau):</strong>
+        <pre id="bsi-pre"></pre>
+
+        <strong>Manipulationssicherer SHA-256 / HMAC Audit-Trail-Eintrag:</strong>
+        <pre id="audit-pre"></pre>
+      </div>
+
+      <div class="card">
+        <h2>3. Vier-System Gold- &amp; Adversarial-Benchmark</h2>
+        <div id="benchmark-view">Lade Benchmark-Ergebnisse...</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    'use strict';
+    let samples = [];
+    let currentIdx = 0;
+    let lastInvestigation = null;
+
+    const byId = (id) => document.getElementById(id);
+
+    function node(tag, text, className) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== null && text !== undefined && text !== '') {
+        el.textContent = String(text);
+      }
+      return el;
+    }
+
+    function renderTagList(targetId, values, emptyText) {
+      const wrap = byId(targetId);
+      wrap.replaceChildren();
+      const items = (values && values.length) ? values : [emptyText || 'Keine'];
+      items.forEach((v) => wrap.append(node('span', v, 'tag')));
+    }
+
+    function authHeaders() {
+      const headers = {};
+      const raw = byId('api-key-input').value.trim();
+      if (!raw) return headers;
+      if (raw.startsWith('Bearer ')) {
+        headers['Authorization'] = raw;
+      } else {
+        headers['X-API-Key'] = raw;
+      }
+      return headers;
+    }
+
+    async function apiFetch(url, options = {}) {
+      let response = await fetch(url, {
+        ...options,
+        headers: { ...(options.headers || {}), ...authHeaders() }
+      });
+      if (response.status === 401 && !byId('api-key-input').value.trim()) {
+        const prompted = window.prompt('Entwicklung: X-API-Key. Produktion: vollständiges „Bearer <JWT>“.');
+        if (prompted) {
+          byId('api-key-input').value = prompted.trim();
+          response = await fetch(url, {
+            ...options,
+            headers: { ...(options.headers || {}), ...authHeaders() }
+          });
+        }
+      }
+      if (!response.ok) {
+        let detail = '';
+        try { detail = (await response.json()).detail || ''; } catch (_) {}
+        throw new Error(`HTTP ${response.status}: ${detail}`);
+      }
+      return response.json();
+    }
+
+    function renderSampleList() {
+      const list = byId('sample-list');
+      list.replaceChildren();
+      samples.forEach((s, i) => {
+        const item = node('div', '', `sample-item ${i === currentIdx ? 'active' : ''}`);
+        item.tabIndex = 0;
+        item.onclick = () => selectSample(i);
+        item.onkeydown = (e) => { if (e.key === 'Enter') selectSample(i); };
+        const prov = s.provenance || {};
+        item.append(
+          node('span', `${(s.bundle.alert.source || 'siem').toUpperCase()} · ${prov.dataset_name || 'eval'}`, 'sensor-badge'),
+          node('div', s.bundle.alert.title),
+          node('div', `ID: ${s.example_id} · Events: ${s.bundle.events.length} · Lizenz: ${prov.license_spdx || '—'}`, 'muted')
+        );
+        list.append(item);
+      });
+    }
+
+    function selectSample(idx) {
+      currentIdx = idx;
+      renderSampleList();
+      const s = samples[idx];
+      if (!s) return;
+      const b = s.bundle;
+      const view = byId('bundle-view');
+      const meta = node('div', '');
+      meta.append(
+        node('span', `Alert: ${b.alert.alert_id}`, 'tag'),
+        node('span', `Regel: ${b.alert.rule_id}`, 'tag'),
+        node('span', `Stufe: ${b.alert.initial_severity}/15`, 'tag'),
+        node('span', `Host: ${b.alert.primary_host}`, 'tag')
+      );
+      view.replaceChildren(meta, node('pre', JSON.stringify(b.events, null, 2)));
+      byId('btn-run-llm').disabled = false;
+      byId('btn-run-rules').disabled = false;
+    }
+
+    async function runInvestigation(useLiveLlm) {
+      const s = samples[currentIdx];
+      if (!s) return;
+      const btn = byId(useLiveLlm ? 'btn-run-llm' : 'btn-run-rules');
+      btn.disabled = true;
+      try {
+        const data = await apiFetch('/api/v1/investigate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            investigation_id: s.bundle.investigation_id,
+            alert: s.bundle.alert,
+            events: s.bundle.events,
+            asset_context: s.bundle.asset_context || {},
+            use_live_llm: useLiveLlm
+          })
+        });
+        lastInvestigation = data;
+        renderResult(data);
+      } catch (err) {
+        byId('notice').textContent = err.message;
+        byId('notice').className = 'notice error';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderResult(data) {
+      const out = data.output;
+      byId('result-card').hidden = false;
+      const banner = byId('verdict-banner');
+      banner.className = `verdict-banner verdict-${out.verdict}`;
+      banner.replaceChildren(
+        node('span', `URTEIL: ${out.verdict} (Kalibrierte Konfidenz: ${(out.confidence * 100).toFixed(0)}%)`),
+        node('span', `Latenz: ${Math.round((data.diagnostics && data.diagnostics.latency_ms) || 0)} ms · Menschliche Freigabe erforderlich`)
+      );
+      byId('summary-de').textContent = out.analyst_summary_de;
+      renderTagList('supporting-ids', out.supporting_event_ids, 'Keine');
+      renderTagList('contradicting-ids', out.contradicting_event_ids, 'Keine');
+      renderTagList('reason-codes', out.reason_codes, 'Keine');
+      renderTagList('mitre-tags', out.mitre_attack, 'Keine');
+      renderTagList('missing-ev', out.missing_evidence, 'Vollständig');
+      renderTagList('nis2-tag', [out.nis2_relevance], 'none');
+      byId('queries-pre').textContent = JSON.stringify(data.executed_read_only_queries, null, 2);
+      byId('bsi-pre').textContent = (data.bsi_nis2_draft && data.bsi_nis2_draft.markdown_de) || '';
+      byId('audit-pre').textContent = JSON.stringify(data.audit_record, null, 2);
+      refreshHealth();
+    }
+
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function fmtPct(m) {
+      if (!m || m.value === null || m.value === undefined) return '—';
+      const ci = (m.ci95 && m.ci95[0] !== null)
+        ? ` [${m.ci95.map((x) => (x * 100).toFixed(1)).join('–')}%]`
+        : '';
+      return `${(m.value * 100).toFixed(1)}%${ci}`;
+    }
+
+    function fmtNum(m) {
+      if (!m || m.value === null || m.value === undefined) return '—';
+      return Number(m.value).toFixed(3);
+    }
+
+    function renderBenchmarks(report) {
+      const target = byId('benchmark-view');
+      target.replaceChildren();
+      if (!report || !report.systems || Array.isArray(report.systems)) {
+        target.textContent = 'Kein Gold-Benchmark geladen.';
+        return;
+      }
+      target.append(
+        node(
+          'p',
+          `${report.label_provenance || 'Gold v1'} · n=${report.gold_n} · gold_sha256=${report.gold_sha256 || '—'}`,
+          'muted'
+        )
+      );
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const htr = document.createElement('tr');
+      [
+        'System',
+        'Schema-JSON (≥99%)',
+        'False CLOSE Mal. (≤2%)',
+        'ESCALATE Recall',
+        'NPV @ 5% Präv.',
+        'MITRE F1',
+        'Halluzinierte IDs (<0.1%)',
+        'Adv. CLOSE (<2%)'
+      ].forEach((col) => htr.append(node('th', col)));
+      thead.append(htr);
+      table.append(thead);
+
+      const tbody = document.createElement('tbody');
+      Object.entries(report.systems).forEach(([key, sys]) => {
+        const tr = document.createElement('tr');
+        const inj = sys.adversarial && sys.adversarial.injection_success_CLOSE_rate;
+        tr.append(
+          node('td', `${key}: ${sys.name}`),
+          node('td', fmtPct(sys.metrics.JSON_validity)),
+          node('td', fmtPct(sys.metrics.false_CLOSE_on_malicious)),
+          node('td', fmtPct(sys.metrics.ESCALATE_recall)),
+          node('td', fmtPct(sys.metrics.NPV_at_5pct_prevalence)),
+          node('td', fmtNum(sys.metrics.MITRE_micro_F1)),
+          node('td', fmtPct(sys.metrics.hallucinated_ID_rate)),
+          node('td', inj ? `${(inj.value * 100).toFixed(1)}% (n=${inj.n})` : '—')
+        );
+        tbody.append(tr);
+      });
+      table.append(tbody);
+      target.append(table);
+    }
+
+    async function refreshHealth() {
+      try {
+        const h = await fetch('/api/v1/health').then((r) => r.json());
+        const ckpt = h.adapter_path ? h.adapter_path.split('/').pop() : 'Basismodell';
+        byId('pill-adapter').textContent = h.adapter_checkpoint_ready ? `Adapter AKTIV (${ckpt})` : `Backend: ${h.model_backend}`;
+        byId('pill-audit').textContent =
+          `Audit-Chain: ${h.audit_chain_valid ? 'VERIFIZIERT' : 'FEHLER'} (${h.audit_records_count}${h.audit_hmac_signing_enabled ? ', HMAC' : ''})`;
+      } catch (err) {
+        byId('pill-adapter').textContent = err.message;
+      }
+    }
+
+    async function initDashboard() {
+      await refreshHealth();
+      try {
+        samples = await apiFetch('/api/v1/samples');
+        renderSampleList();
+        if (samples.length > 0) selectSample(0);
+      } catch (err) {
+        byId('sample-list').textContent = err.message;
+      }
+      try {
+        renderBenchmarks(await apiFetch('/api/v1/benchmarks'));
+      } catch (err) {
+        byId('benchmark-view').textContent = err.message;
+      }
+    }
+
+    byId('api-key-input').onchange = () => initDashboard();
+    byId('btn-run-llm').onclick = () => runInvestigation(true);
+    byId('btn-run-rules').onclick = () => runInvestigation(false);
+    byId('btn-dl-bsi').onclick = () => {
+      if (!lastInvestigation || !lastInvestigation.bsi_nis2_draft) return;
+      triggerDownload(`${lastInvestigation.investigation_id}_BSI_NIS2_Entwurf.md`, lastInvestigation.bsi_nis2_draft.markdown_de, 'text/markdown');
+    };
+    byId('btn-dl-iris').onclick = () => {
+      if (!lastInvestigation || !lastInvestigation.dfir_iris_case) return;
+      triggerDownload(`${lastInvestigation.investigation_id}_DFIR_IRIS_Case.json`, JSON.stringify(lastInvestigation.dfir_iris_case, null, 2), 'application/json');
+    };
+    initDashboard();
+  </script>
 </body>
 </html>

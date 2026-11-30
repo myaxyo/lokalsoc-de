@@ -129,7 +129,11 @@ def main() -> None:
         "valid_dataset_sha256": sha256(args.valid),
         "prediction_artifact_sha256": sha256(args.predictions),
         "training_or_gold_data_used_for_fit": False,
-        "label_provenance": "AIT-ADS RULE_VALIDATED_LAB silver validation labels; not gold/expert labels",
+        "label_provenance": (
+            "Multi-sensor v3 (AIT-ADS + SOC-MLD + Gold-disjoint Splunk Sysmon) silver validation labels; not gold/expert labels"
+            if "processed_v3" in str(args.valid)
+            else "AIT-ADS RULE_VALIDATED_LAB silver validation labels; not gold/expert labels"
+        ),
         "n": len(raw), "raw_schema_failures": invalid,
         "selection_rule": "false-CLOSE<=0.02 feasible set; maximize macro-F1, minimize ECE, deterministic parameter-order ties; otherwise lowest false-CLOSE",
         "safety_target_met_on_valid": bool(feasible),

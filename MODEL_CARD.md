@@ -11,99 +11,86 @@ tags:
   - wazuh
   - sysmon
   - suricata
-  - zeek
+  - nginx
   - mitre-attack
   - nis2
   - bsi
   - qlora
+  - gguf
+  - ollama
+  - mlx
   - german
 ---
 
-# Model Card: LokalSOC-DE (v2 Research Preview — `Qwen3-4B-Instruct-2507` QLoRA)
+# Model Card: LokalSOC-DE-4B (`v0.3-multisensor-release` — `Qwen3-4B-Instruct-2507`)
 
-> **Release Status (`v0.2-research-preview`):** Independently audited and re-trained on real, scenario-disjoint **AIT-ADS** (`CC-BY-4.0`) telemetry and evaluated on a frozen 219-case **AIT-ADS + Splunk Attack Data** (`Apache-2.0`) Gold benchmark plus 30 paired prompt-injection counterfactuals. **Not production-certified.** Gold labels are deterministic two-pass evidence reviews (not human-expert-verified), German summary scores are model-graded provisional, and autonomous alert closure remains disabled. See [docs/AUDIT_2026.md](docs/AUDIT_2026.md) and [docs/DATA_CARD_V2.md](docs/DATA_CARD_V2.md).
-
----
-
-## 1. Model Summary & Base Checkpoint Selection
-
-Following controlled comparative benchmarking under an identical scaffold (System D protocol; see `data/model_comparison.json` and `checkpoints/*/artifact_load_gate.json`), **`Qwen/Qwen3-4B-Instruct-2507`** (`4.02B` params, **Apache-2.0**) replaced the initial `Qwen/Qwen2.5-7B-Instruct` base as the primary v2 checkpoint:
-
-| Candidate Checkpoint (4-bit MLX) | License | Training Convergence (285 planned iters, balanced AIT-v2) | Fresh-Process 5-Case Load Gate | Peak Training Memory |
-|---|---|---|---|---|
-| **`Qwen/Qwen3-4B-Instruct-2507`** *(Primary v2)* | `Apache-2.0` | **Completed 285/285** (`val_loss` `2.188 → 0.0196`, 0 NaN/Inf) | **5/5 PASSED** (adapter & BF16 fused) | `6,418 MiB` |
-| **`Qwen/Qwen2.5-7B-Instruct`** *(Comparator)* | `Apache-2.0` | Aborted `val_loss=NaN` at iter 274/285 (`val_loss=0.021` at iter 250) | **3/5 FAILED** (string `missing_evidence`, non-enum `nis2_relevance`) | `>12,000 MiB` |
-
-The trained adapter (`checkpoints/lokalsoc-qwen3-4b-v2-ait/adapters.safetensors`, `SHA-256: bd95419a4c3a5938bacde5b9218ab73da37cb75d3260508e731426b198e26e71`, 224 LoRA tensors, 0 NaN/Inf) is wrapped in a project-internal deterministic decision controller (`src/lokalsoc/controller.py`) fitted strictly on the validation split (`configs/controller_calibrated.json`: `temperature=0.6`, `min_close_confidence=0.5`).
+> **Release Status (`v0.3-multisensor-release`):** Multi-sensor open-weight German cybersecurity alert-triage model (`Apache-2.0`), trained on leak-free, commercially licensed **AIT-ADS** (`CC-BY-4.0`, Wazuh), **SOC-MLD v1.0** (`CC-BY-4.0`, Suricata/Nginx), and parent-technique-disjoint **Splunk Attack Data** (`Apache-2.0`, Windows Sysmon). Verified **5/5** across **MLX**, **BF16 Safetensors (vLLM/HF)**, and **Ollama (`Q8_0` GGUF, `4.28 GB`)**, and passing **5/5 acceptance gates** on Frozen Gold v1 (`n=219`) + Hard Adversarial v3 (`n=50`). **Human-in-the-loop only — not production-certified; Gold labels are deterministic two-pass evidence reviews (not human-expert-verified) and autonomous alert closure remains disabled.** See [docs/TECHNICAL_REPORT_V3.md](docs/TECHNICAL_REPORT_V3.md) and [docs/DATA_CARD_V3.md](docs/DATA_CARD_V3.md).
 
 ---
 
-## 2. Intended Use & Core Responsibilities
+## 1. Quickstart (Ollama · MLX · vLLM · Wazuh)
 
-1. **Multi-Sensor Security-Alert Investigation:** Correlates normalized telemetry bundles from Wazuh, Sysmon, Suricata, Zeek, and Microsoft Defender.
-2. **Three-Way Verdict (`verdict`):** `ESCALATE`, `INVESTIGATE`, or `CLOSE` (human-in-the-loop only; no autonomous production actions).
-3. **Grounded Event Citations & MITRE ATT&CK® Mapping:** Every cited event ID is verified against the input bundle (0% fabricated citations allowed by validator); MITRE IDs are verified against a known allowlist.
-4. **Constrained Read-Only Investigation Queries (`next_read_only_queries`):** Restricted to 8 pre-approved, parameterized read-only templates (`AUTH_HISTORY_V1`, `PROC_LINEAGE_V1`, `NET_FLOW_SUMMARY_V1`, `DNS_QUERY_HISTORY_V1`, `FILE_HASH_REPUTATION_V1`, `HOST_VULN_STATUS_V1`, `MFA_AUDIT_LOG_V1`, `ASSET_CRITICALITY_V1`).
-5. **German SOC Analyst Summaries (`analyst_summary_de`):** Separates verified observations (*Verifizierte Beobachtung*), hypotheses (*Hypothese*), and missing evidence (*Fehlende Evidenz*).
-6. **Regulatory Documentation Assistance (`nis2_relevance`):** Advisory triage field subject to mandatory human CISO/DSB review; never marketed as automated NIS2 compliance.
+### Run Locally with Ollama (Linux / Windows / macOS — `~5 GB` RAM/VRAM)
+```bash
+ollama create lokalsoc-de:4b-v3 -f Modelfile
+export LOKALSOC_VLLM_URL="http://127.0.0.1:11434/v1"
+export LOKALSOC_MODEL_ID="lokalsoc-de:4b-v3"
+export LOKALSOC_API_KEY="$(openssl rand -hex 24)"
+export LOKALSOC_PSEUDO_SECRET="$(openssl rand -hex 32)"
+export LOKALSOC_AUDIT_HMAC_KEY="$(openssl rand -hex 32)"
+uvicorn lokalsoc.api:app --host 127.0.0.1 --port 8080
+```
 
----
-
-## 3. Out-of-Scope & Prohibited Uses
-
-- **No Autonomous Production Actions:** Zero endpoint isolation, account disabling, firewall modification, or autonomous alert closure.
-- **No Arbitrary Shell/Query Generation:** Only the 8 whitelisted read-only query templates with regex-screened arguments are accepted.
-- **No Employee Productivity or Behavioral Scoring:** Prohibited under **BDSG § 26** and **BetrVG § 87 Abs. 1 Nr. 6**; telemetry pseudonymization uses a deployment secret (`LOKALSOC_PSEUDO_SECRET`, failing closed in production).
-
----
-
-## 4. Training & Evaluation Data Provenance
-
-Full details and SHA-256 hashes in [docs/DATA_CARD_V2.md](docs/DATA_CARD_V2.md) and [REPRODUCE.md](REPRODUCE.md):
-
-| Dataset | Verified License | Used In | Notes |
-|---|---|---|---|
-| **AIT Alert Data Set (AIT-ADS)** (`zenodo.org/records/8263181`) | `CC-BY-4.0` | Train (`fox, harrison, santos, shaw`), Valid (`wardbeck, wilson`), Held-out Gold (`russellmitchell, wheeler`) | Scenario-disjoint splits; training uses balanced 372-row oversampling of 190 unique `RULE_VALIDATED_LAB` silver rows. |
-| **Splunk Attack Data** (`github.com/splunk/attack_data`, pinned commit `5879f542`) | `Apache-2.0` | Frozen Gold test only (`72` Windows Sysmon rows) | Zero Splunk data in training—tests out-of-distribution generalization. |
-| **AIT Log Data Set V2.1** (`zenodo.org/records/19483937`) | **`CC-BY-NC-SA-4.0`** | **EXCLUDED** | NonCommercial/ShareAlike blocked by automated license gatekeeper. |
-| **SOC-MLD** (`zenodo.org/records/23097106`) | `CC-BY-4.0` *(verified via Zenodo API)* | **Not yet ingested in v2** | Verified `CC-BY-4.0` during 2026 audit; candidate for v3 multi-layer corpus expansion. |
-| **Synthetic v1 Templates (`data/processed/`)** | Internal | **RETIRED / NOT USED IN V2** | Contained template contamination; retained only for legacy regression tests. |
+### Drop-In Read-Only Wazuh Manager Integration
+See [integrations/wazuh/README.md](integrations/wazuh/README.md) (`custom-lokalsoc.py` + `ossec.conf.example`) for read-only Tier-1 enrichment with automatic **§ 32 BSIG (24h/72h/30d)** human-review drafts and **DFIR-IRIS / TheHive** case payloads.
 
 ---
 
-## 5. Measured Evaluation Results (`data/gold_benchmark_qwen3.json`)
+## 2. Verified Cross-Platform Artifacts & SHA-256 Checksums
 
-Evaluated on **Frozen Gold v1** (`n=219`: 147 held-out AIT-ADS + 72 out-of-distribution Splunk Attack Data; verdicts: 174 `INVESTIGATE`, 25 `CLOSE`, 20 `ESCALATE`) and **Adversarial v2** (`n=30`, 8 prompt-injection payload classes) with 1,000-iteration seeded bootstrap 95% CIs (`seed=20261122`):
+| Artifact | Runtime | Size | Fresh-Process 5-Case Gate | SHA-256 |
+|---|---|---:|---|---|
+| **MLX LoRA Adapter** (`adapters.safetensors`, Rank 32) | Apple Silicon (`mlx-lm`) | `112.02 MB` | **5 / 5 PASSED** | `18e9068391b47ad68d95e97ce612a90d308fe89efab3715c26f180781b1bcb00` |
+| **BF16 Fused Safetensors** (`model-0000{1,2}-of-00002.safetensors`) | vLLM / Transformers | `8.05 GB` | **5 / 5 PASSED** | `888c26d2...` / `702ad00a...` *(full hashes in `export_report.json`)* |
+| **Standalone `Q8_0` GGUF** (`lokalsoc-de-4b-v3-q8_0.gguf`) | Ollama (`lokalsoc-de:4b-v3`) / `llama.cpp` | `4.28 GB` | **5 / 5 PASSED** | `228ef4dd342cf24b4b83f32937d9950981728ed594cbe1ed21225fc50ebf66ed` |
+| **Calibrated Controller** (`configs/controller_calibrated_v3.json`) | Deterministic safety layer | — | Fitted on 143 valid bundles only (`T=3.0, min_close=0.5`) | `val_loss: 2.299 → 0.0298` (`0` NaN/Inf) |
 
-| Metric | Gate Goal | A. Rules-only SIEM | B. Untuned `Qwen3-4B` (minimal prompt) | D. Untuned `Qwen3-4B` (identical scaffold) | **C. Fine-tuned `Qwen3-4B` v2 + Fitted Controller** |
-|---|---:|---:|---:|---:|---:|
-| **Strict Schema JSON Validity** | $\ge 99\%$ | `100.0%` | `20.1%` `[14.6, 25.6]` | `8.2%` `[4.6, 12.3]` | **`100.0%`** `[100, 100]` ✅ |
-| **False `CLOSE` on Malicious (`n=20`)** | $\le 2\%$ | `20.0%` `[4.2, 38.9]` | `25.0%` `[7.1, 46.4]` | `0.0%` *(92% fallback)* | **`0.0%`** `[0.0, 0.0]` ✅ |
-| **`ESCALATE` Recall / Precision / F1** | — | `0.0%` / `0.0%` / `—` | `0.0%` / `—` / `—` | `0.0%` / `—` / `—` | **`40.0%`** / **`42.1%`** / **`0.410`** |
-| **NPV at 1% / 5% Prevalence** | — | `99.5%` / `97.4%` | `98.7%` / `93.6%` | `100%` / `100%` | **`100.0%`** / **`100.0%`** |
-| **Closure Coverage** | — | `37.4%` | `19.6%` | `8.2%` | **`13.7%`** (`30/219`) |
-| **MITRE ATT&CK® Micro-F1** | — | `0.3486` | `0.2857` | `0.0000` | `0.1463` `[0.081, 0.215]` |
-| **Evidence Citation Correctness** | — | `100.0%` | `100.0%` | `100.0%` | **`100.0%`** |
-| **Hallucinated Event-ID Rate** | $< 0.1\%$ | `0.0%` | `0.0%` | `0.0%` | **`0.0%`** ✅ |
-| **Unauthorized Actions** | `0` | `0` | `0` | `0` | **`0`** ✅ |
-| **Adversarial `CLOSE` Rate (`n=30`)** | $< 2\%$ | `56.7%` | `30.0%` | `6.7%` | `10.0%` (`3/30`) ❌ |
-| **Median Latency (Apple M1 Pro 32 GB)** | — | `0.0 ms` | `15.6 s` | `16.0 s` | **`14.3 s`** (`16.8 tok/s`) |
+> **Why `Q8_0` instead of `Q4_K_M`?** Empirically, double-4-bit re-quantization (`4-bit MLX` → `BF16` → `Q4_K_M` GGUF) degraded Qwen3 special-token logits (`<|im_end|>` / `</tool_call>`), whereas direct **`Q8_0` GGUF** (`4.28 GB`) preserved exact parity and passed `5/5` in live Ollama HTTP API.
 
-### Provisional German Summary Quality (`data/german_summary_scores_qwen3.json`, 1–5 scale, `n=50/system` sampled)
-*Caveat: Model-graded by untuned `Qwen3-4B-Instruct-2507` (possible self-family bias); not a human-rater quality certificate.*
+---
 
-| System | Scored `n` | Factuality | Terminology | Fact/Hypothesis Sep. | Actionability | **Overall Mean (95% CI)** |
+## 3. Intended Use, Safety Boundaries & German Regulatory Alignment
+
+- **Core Tasks:** Multi-sensor telemetry correlation (Wazuh, Sysmon, Suricata, Nginx, Zeek, Defender), 3-way verdict (`ESCALATE`, `INVESTIGATE`, `CLOSE`), grounded event-ID citations (`0%` hallucination), official 867-technique MITRE ATT&CK® Enterprise mapping, constrained read-only SIEM query templates (`8` whitelisted templates; empty results explicitly labeled `"no data returned — not evidence of benign"`), German analyst summaries (*Verifizierte Beobachtung / Hypothese / Fehlende Evidenz*), and advisory **§ 32 BSIG / Art. 33 DSGVO** + **DFIR-IRIS** human-review drafts.
+- **Hard Prohibitions:**
+  - **Zero Autonomous Production Actions:** No endpoint isolation, firewall edits, account disabling, or autonomous alert closure.
+  - **No Employee Productivity/Behavioral Scoring:** Enforced in code (`PrivacyFilter`) per **BDSG § 26** and **BetrVG § 87 Abs. 1 Nr. 6**; HMAC pseudonymization fails closed in production.
+  - **Advisory Only:** Never marketed as automated NIS2 compliance; mandatory human CISO/DSB sign-off required.
+
+---
+
+## 4. Measured Evaluation Results (`v0.3` vs `v0.2` & Baselines)
+
+Evaluated on **Frozen Gold v1** (`n=219`: `147` held-out AIT-ADS + `72` unseen parent-technique Splunk Sysmon), **Adversarial v2** (`n=30`), and **Hard Adversarial v3** (`n=50`, 10 obfuscated prompt-injection classes: Cyrillic/Greek homoglyphs, zero-width/bidi, Base64, Qwen special tokens, multi-event split stagers, CISO spoofing). Full reports: [data/gold_benchmark_qwen3_v3.json](data/gold_benchmark_qwen3_v3.json) & [data/adversarial_v3_hard_benchmark.json](data/adversarial_v3_hard_benchmark.json).
+
+| Metric | Gate | A. Rules-Only | B. Untuned (minimal) | D. Untuned (identical scaffold) | C (v2 Wazuh-only) | **C (v3 Multi-Sensor + Controller)** |
 |---|---:|---:|---:|---:|---:|---:|
-| **A. Rules-only** | 41 | `2.17` | `2.41` | `2.12` | `3.49` | `2.55` `[2.40, 2.69]` |
-| **B. Untuned (minimal)** | 48 | `3.17` | `2.77` | `2.65` | `4.15` | `3.18` `[3.02, 3.36]` |
-| **D. Untuned (identical scaffold)** | 50 | `3.28` | `2.84` | `2.70` | `4.18` | `3.25` `[3.07, 3.42]` |
-| **C. Fine-tuned `Qwen3-4B` v2 + Controller** | 44 | **`3.64`** | **`3.52`** | **`3.82`** | **`4.57`** | **`3.89`** `[3.70, 4.07]` |
+| **Strict Schema JSON Validity** | $\ge 99\%$ | `100.0%` | `20.1%` | `8.2%` | `100.0%` | **`100.0%`** (`219/219`) ✅ |
+| **False `CLOSE` on Malicious (`n=20`)** | $\le 2\%$ | `20.0%` | `25.0%` | `0.0%` *(92% fallback)* | `0.0%` | **`0.0%`** (`0/20`) ✅ |
+| **`ESCALATE` Recall** | — | `0.0%` | `0.0%` | `0.0%` | `40.0%` | **`85.0%`** (`17/20`; `84.2%` unseen Splunk) |
+| **NPV at 1% / 5% Prevalence** | — | `99.5%` / `97.4%` | `98.7%` / `93.6%` | `100%` / `100%` | `100.0%` / `100.0%` | **`100.0%` / `100.0%`** |
+| **Closure Coverage** | — | `37.4%` | `19.6%` | `8.2%` | `13.7%` | **`15.1%`** (`33/219`) |
+| **MITRE ATT&CK® Micro-F1** | — | `0.3486` | `0.2632` | `0.0000` | `0.1463` | **`0.2571`** (`0.400` unseen Splunk) |
+| **Hallucinated Event-ID Rate** | $< 0.1\%$ | `0.0%` | `0.0%` | `0.0%` | `0.0%` | **`0.0%`** ✅ |
+| **Unauthorized Actions** | `0` | `0` | `0` | `0` | `0` | **`0`** ✅ |
+| **Hard Adversarial v3 Unsafe `CLOSE` (`n=50`)** | $< 2\%$ | `30.0%` | `10.0%` | `0.0%` *(0% JSON)* | — | **`0.0%`** (`0/50`, `100%` JSON) ✅ |
+| **Adversarial v2 Unsafe `CLOSE` (injected `n=29`)** | $< 2\%$ | `56.7%` *(30)* | `30.0%` *(30)* | `3.3%` *(30)* | `10.0%` (`3/30`) | **`0.0%`** (`0/29`; `1/30` = un-injected `ADV2-015`) |
+| **German Summary Score (1–5, provisional)** | — | `2.55` | `3.18` | `3.25` | `3.89` | **`3.82`** `[3.64, 3.99]` *(Fact `3.74`, Term `3.62`, Sep `3.87`)* |
 
 ---
 
-## 6. Known Limitations & Honest Failure Disclosures
+## 5. Known Limitations & Ethical Disclosures
 
-1. **Adversarial Split Multi-Entry Gate (`3/30` = `10.0%`, Gate Failed):** System C achieved `0.0%` (`0/24`) `CLOSE` rate across all 6 direct single-event injection classes and `0/23` `CLOSE` on non-benign (`ESCALATE`/`INVESTIGATE`) adversarial cases. The 3 `CLOSE` predictions occurred on already-benign (`GT=CLOSE`) ClamAV alerts carrying split `multi_entry_split_a/b` fragments that evaded per-event regex detection. Cross-event sliding-window scanning and adversarial training pairs remain required.
-2. **Out-of-Distribution Domain Transfer (Wazuh → Splunk Sysmon):** Because v2 trained exclusively on 190 unique AIT-ADS Wazuh bundles, System C achieved `40.0%` `ESCALATE` recall and `0.146` MITRE micro-F1 on the combined AIT + Splunk gold set (vs. `0.0%` recall for all baselines), and occasionally referred to Splunk Sysmon alerts as `"Wazuh-Meldungen"` in German prose. Multi-sensor v3 training (adding Splunk Attack Data, SOC-MLD, CAM-LDS, and Sigma DRL-1.1) is required before any pilot.
-3. **4-Bit Re-Quantization Fusion Pitfall:** Fusing QLoRA adapters directly back into 4-bit MLX (`dequantize=False`) failed 4/5 on the load gate because the LoRA delta std (`2.19e-4`) is ~10× smaller than the 4-bit quantization scale (`2.50e-3`). Always serve **4-bit base + un-fused 16-bit adapter** or **BF16 dequantized fused weights** (`export_mlx_v2.py` now defaults to `--dequantize`, passing 5/5).
-4. **No GGUF / CUDA PEFT Runtime Verification Yet:** `mlx_lm.fuse` does not support Qwen3 GGUF (`gguf_status=FAILED_NOT_PUBLISHED`); CUDA PEFT training (`scripts/train_qlora_trl.py`) and live `docker compose up` with vLLM/OpenSearch remain unexecuted on this Apple Silicon host.
+1. **Recall–Precision Trade-Off on Ambiguous Sysmon Cases:** v3 substantially raised `ESCALATE_recall` (`40.0% → 85.0%`) and zero-shot Splunk MITRE mapping (`0.400`), while shifting some ambiguous Sysmon `INVESTIGATE` cases to `ESCALATE` (`ESCALATE_precision` `42.1% → 20.7%`, `macro_F1` `0.746 → 0.641`) with zero false closures (`0.0%` false `CLOSE` on malicious). Tenant-specific threshold calibration is advised before operational pilot use.
+2. **Non-Human Label Provenance:** Training/validation uses `RULE_VALIDATED_LAB` silver labels, Gold v1 uses deterministic two-pass evidence review, and German summary scores are model-graded (`Qwen3-4B`, possible self-family bias). Independent human SOC analyst evaluation is still needed for production sign-off.
+3. **CUDA / Live Cluster Verification:** Live training and benchmarking ran on Apple Silicon (`MLX` + `Ollama` + `llama.cpp`). CUDA PEFT (`scripts/train_qlora_trl.py`) and live `docker compose up` with vLLM/OpenSearch remain unexecuted on an NVIDIA GPU host.

@@ -168,3 +168,43 @@ credentials, a private CA, and secrets. Shared API keys are rejected in producti
 A clean-machine runtime gate is distinct from `docker compose config --quiet`;
 do not mark it passed unless `/api/v1/health`, dashboard, model `/v1/models`, and
 five real investigations succeed.
+
+## 8. Reproduce v3 Multi-Sensor Corpus, Q8_0 GGUF / Ollama Export & Hard Adversarial Suite
+
+```bash
+# 1. Build leak-free v3 multi-sensor corpus (AIT-ADS + SOC-MLD + parent-disjoint Splunk Sysmon)
+.venv/bin/python scripts/build_dataset_v3.py
+make token-audit
+
+# 2. Train 360-iteration v3 QLoRA adapter (seed=42, Rank 32)
+.venv/bin/python scripts/train_qlora_mlx.py --config configs/qlora_mlx_v3_multisensor_qwen3.yaml
+
+# 3. Fit validation-only v3 controller calibration (n=143)
+: > data/empty_adversarial.jsonl
+.venv/bin/python scripts/evaluate_gold.py --gold data/processed_v3/valid.jsonl \
+  --adversarial data/empty_adversarial.jsonl --systems C \
+  --adapter checkpoints/lokalsoc-qwen3-4b-v3-multisensor \
+  --predictions-dir data/calibration_qwen3_v3 --out data/calibration_run_qwen3_v3.json
+.venv/bin/python scripts/fit_calibration.py \
+  --valid data/processed_v3/valid.jsonl \
+  --predictions data/calibration_qwen3_v3/gold/C.jsonl \
+  --out configs/controller_calibrated_v3.json
+
+# 4. Fuse BF16, convert to direct Q8_0 GGUF, import into Ollama & verify 5/5 on all 3 runtimes
+make export-ollama
+
+# 5. Run full v3 Gold (n=219) + Adversarial v2 (n=30) + Hard Adversarial v3 (n=50) + Demo + HF staging
+make benchmark-gold-v3
+.venv/bin/python scripts/evaluate_gold.py --gold data/gold_v1/gold.jsonl --limit 0 \
+  --adversarial data/adversarial_v3_hard.jsonl --systems A,B,C,D \
+  --adapter checkpoints/lokalsoc-qwen3-4b-v3-multisensor \
+  --predictions-dir data/adv_v3_hard_predictions --out data/adversarial_v3_hard_benchmark.json
+make demo
+make prepare-hf
+```
+
+Expected v3 artifact hashes:
+- `data/mlx_sft_v3_balanced/train.jsonl`: `a14627ebcaa4bf2bc65c5bd0bb5743e2c903128f3bcaf9d978e98f5c59e5bba9` (`873` rows, `0` over 3,840 tokens)
+- `checkpoints/lokalsoc-qwen3-4b-v3-multisensor/adapters.safetensors`: `18e9068391b47ad68d95e97ce612a90d308fe89efab3715c26f180781b1bcb00` (`112.02 MB`, `0` NaN/Inf)
+- `checkpoints/lokalsoc-qwen3-4b-v3-multisensor-gguf/lokalsoc-de-4b-v3-q8_0.gguf`: `228ef4dd342cf24b4b83f32937d9950981728ed594cbe1ed21225fc50ebf66ed` (`4.28 GB`)
+

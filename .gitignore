@@ -6,6 +6,9 @@ __pycache__/
 *.pyc
 checkpoints/**/*.safetensors
 checkpoints/*-fused/tokenizer.json
+checkpoints/*/Modelfile.build
+*.gguf
+dist/
 data/audit_trail.db
 data/raw/
 data/external/
