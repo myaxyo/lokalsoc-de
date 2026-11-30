@@ -2,6 +2,8 @@
 
 **LokalSOC-DE (`v0.3-multisensor-release`)** is an open-weight (`Apache-2.0`), strictly on-premises German SOC alert-triage model and safety architecture built on **`Qwen/Qwen3-4B-Instruct-2507`**. It correlates multi-sensor telemetry (**Wazuh**, **Windows Sysmon**, **Suricata**, **Nginx**, **Zeek**, **Defender**), produces evidence-grounded German analyst summaries, maps to all **867 official MITRE ATT&CK® Enterprise techniques**, generates **§ 32 BSIG (NIS2)** 24h/72h/30d human-review drafts + **DFIR-IRIS** case payloads, and runs locally on a single workstation via **Ollama (`Q8_0` GGUF, `4.28 GB`)**, **Apple Silicon MLX**, or **vLLM (BF16 Safetensors)**.
 
+- **Hugging Face Model Weights (BF16 + `Q8_0` GGUF + MLX Adapter):** [jonprompter/LokalSOC-DE-4B](https://huggingface.co/jonprompter/LokalSOC-DE-4B)
+- **Ollama Registry:** `ollama pull jonprompter/lokalsoc-de:4b-v3` ([ollama.com/jonprompter/lokalsoc-de](https://ollama.com/jonprompter/lokalsoc-de))
 - **Technical Report:** [docs/TECHNICAL_REPORT_V3.md](docs/TECHNICAL_REPORT_V3.md)
 - **Model Card & Limitations:** [MODEL_CARD.md](MODEL_CARD.md)
 - **Dataset v3 Provenance & Zero-Leakage Card:** [docs/DATA_CARD_V3.md](docs/DATA_CARD_V3.md)
@@ -39,10 +41,10 @@ Evaluated on **Frozen Gold v1** (`n=219`: `147` unseen AIT-ADS + `72` unseen par
 
 ### 1. Run with Ollama (Cross-Platform)
 ```bash
-ollama create lokalsoc-de:4b-v3 -f Modelfile
+ollama pull jonprompter/lokalsoc-de:4b-v3
 
 export LOKALSOC_VLLM_URL="http://127.0.0.1:11434/v1"
-export LOKALSOC_MODEL_ID="lokalsoc-de:4b-v3"
+export LOKALSOC_MODEL_ID="jonprompter/lokalsoc-de:4b-v3"
 export LOKALSOC_API_KEY="dev-only-change-me"
 export LOKALSOC_PSEUDO_SECRET="dev-only-pseudo-secret"
 export LOKALSOC_AUDIT_HMAC_KEY="dev-only-audit-hmac-key"

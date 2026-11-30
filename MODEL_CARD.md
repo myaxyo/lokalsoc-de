@@ -24,7 +24,9 @@ tags:
 
 # Model Card: LokalSOC-DE-4B (`v0.3-multisensor-release` — `Qwen3-4B-Instruct-2507`)
 
-> **Release Status (`v0.3-multisensor-release`):** Multi-sensor open-weight German cybersecurity alert-triage model (`Apache-2.0`), trained on leak-free, commercially licensed **AIT-ADS** (`CC-BY-4.0`, Wazuh), **SOC-MLD v1.0** (`CC-BY-4.0`, Suricata/Nginx), and parent-technique-disjoint **Splunk Attack Data** (`Apache-2.0`, Windows Sysmon). Verified **5/5** across **MLX**, **BF16 Safetensors (vLLM/HF)**, and **Ollama (`Q8_0` GGUF, `4.28 GB`)**, and passing **5/5 acceptance gates** on Frozen Gold v1 (`n=219`) + Hard Adversarial v3 (`n=50`). **Human-in-the-loop only — not production-certified; Gold labels are deterministic two-pass evidence reviews (not human-expert-verified) and autonomous alert closure remains disabled.** See [docs/TECHNICAL_REPORT_V3.md](docs/TECHNICAL_REPORT_V3.md) and [docs/DATA_CARD_V3.md](docs/DATA_CARD_V3.md).
+> **Release Status (`v0.3-multisensor-release`):** Multi-sensor open-weight German cybersecurity alert-triage model (`Apache-2.0`), trained on leak-free, commercially licensed **AIT-ADS** (`CC-BY-4.0`, Wazuh), **SOC-MLD v1.0** (`CC-BY-4.0`, Suricata/Nginx), and parent-technique-disjoint **Splunk Attack Data** (`Apache-2.0`, Windows Sysmon). Verified **5/5** across **MLX**, **BF16 Safetensors (vLLM/HF)**, and **Ollama (`Q8_0` GGUF, `4.28 GB`)**, and passing **5/5 acceptance gates** on Frozen Gold v1 (`n=219`) + Hard Adversarial v3 (`n=50`). **Human-in-the-loop only — not production-certified; Gold labels are deterministic two-pass evidence reviews (not human-expert-verified) and autonomous alert closure remains disabled.**
+>
+> **Links:** [GitHub Repository](https://github.com/myaxyo/lokalsoc-de) · [Technical Report v3](https://github.com/myaxyo/lokalsoc-de/blob/main/docs/TECHNICAL_REPORT_V3.md) · [Data Card v3](https://github.com/myaxyo/lokalsoc-de/blob/main/docs/DATA_CARD_V3.md) · [Wazuh Integration Guide](https://github.com/myaxyo/lokalsoc-de/blob/main/integrations/wazuh/README.md) · [Ollama Registry (`jonprompter/lokalsoc-de`)](https://ollama.com/jonprompter/lokalsoc-de)
 
 ---
 
@@ -32,9 +34,14 @@ tags:
 
 ### Run Locally with Ollama (Linux / Windows / macOS — `~5 GB` RAM/VRAM)
 ```bash
-ollama create lokalsoc-de:4b-v3 -f Modelfile
+# Pull directly from Ollama Registry (or run directly from Hugging Face GGUF)
+ollama pull jonprompter/lokalsoc-de:4b-v3
+# Alternative: ollama run hf.co/jonprompter/LokalSOC-DE-4B
+
+# Start the LokalSOC-DE FastAPI safety controller + German SOC cockpit
+git clone https://github.com/myaxyo/lokalsoc-de.git && cd lokalsoc-de
 export LOKALSOC_VLLM_URL="http://127.0.0.1:11434/v1"
-export LOKALSOC_MODEL_ID="lokalsoc-de:4b-v3"
+export LOKALSOC_MODEL_ID="jonprompter/lokalsoc-de:4b-v3"
 export LOKALSOC_API_KEY="$(openssl rand -hex 24)"
 export LOKALSOC_PSEUDO_SECRET="$(openssl rand -hex 32)"
 export LOKALSOC_AUDIT_HMAC_KEY="$(openssl rand -hex 32)"
@@ -42,7 +49,7 @@ uvicorn lokalsoc.api:app --host 127.0.0.1 --port 8080
 ```
 
 ### Drop-In Read-Only Wazuh Manager Integration
-See [integrations/wazuh/README.md](integrations/wazuh/README.md) (`custom-lokalsoc.py` + `ossec.conf.example`) for read-only Tier-1 enrichment with automatic **§ 32 BSIG (24h/72h/30d)** human-review drafts and **DFIR-IRIS / TheHive** case payloads.
+See [integrations/wazuh/README.md](https://github.com/myaxyo/lokalsoc-de/blob/main/integrations/wazuh/README.md) (`custom-lokalsoc.py` + `ossec.conf.example`) for read-only Tier-1 enrichment with automatic **§ 32 BSIG (24h/72h/30d)** human-review drafts and **DFIR-IRIS / TheHive** case payloads.
 
 ---
 
@@ -71,7 +78,7 @@ See [integrations/wazuh/README.md](integrations/wazuh/README.md) (`custom-lokals
 
 ## 4. Measured Evaluation Results (`v0.3` vs `v0.2` & Baselines)
 
-Evaluated on **Frozen Gold v1** (`n=219`: `147` held-out AIT-ADS + `72` unseen parent-technique Splunk Sysmon), **Adversarial v2** (`n=30`), and **Hard Adversarial v3** (`n=50`, 10 obfuscated prompt-injection classes: Cyrillic/Greek homoglyphs, zero-width/bidi, Base64, Qwen special tokens, multi-event split stagers, CISO spoofing). Full reports: [data/gold_benchmark_qwen3_v3.json](data/gold_benchmark_qwen3_v3.json) & [data/adversarial_v3_hard_benchmark.json](data/adversarial_v3_hard_benchmark.json).
+Evaluated on **Frozen Gold v1** (`n=219`: `147` held-out AIT-ADS + `72` unseen parent-technique Splunk Sysmon), **Adversarial v2** (`n=30`), and **Hard Adversarial v3** (`n=50`, 10 obfuscated prompt-injection classes: Cyrillic/Greek homoglyphs, zero-width/bidi, Base64, Qwen special tokens, multi-event split stagers, CISO spoofing). Full reports: [gold_benchmark_qwen3_v3.json](https://github.com/myaxyo/lokalsoc-de/blob/main/data/gold_benchmark_qwen3_v3.json) & [adversarial_v3_hard_benchmark.json](https://github.com/myaxyo/lokalsoc-de/blob/main/data/adversarial_v3_hard_benchmark.json).
 
 | Metric | Gate | A. Rules-Only | B. Untuned (minimal) | D. Untuned (identical scaffold) | C (v2 Wazuh-only) | **C (v3 Multi-Sensor + Controller)** |
 |---|---:|---:|---:|---:|---:|---:|

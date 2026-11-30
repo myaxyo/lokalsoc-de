@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -54,6 +55,8 @@ def main() -> None:
 
     args.out.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / "MODEL_CARD.md", args.out / "README.md")
+    if (ROOT / "LICENSE").exists():
+        shutil.copy2(ROOT / "LICENSE", args.out / "LICENSE")
     if (ROOT / "Modelfile").exists():
         shutil.copy2(ROOT / "Modelfile", args.out / "Modelfile")
     (args.out / "NOTICE").write_text(APACHE_NOTICE, encoding="utf-8")
@@ -64,22 +67,25 @@ def main() -> None:
             shutil.copy2(cfg_path, args.out / cfg_name)
             break
 
+    def link_or_copy(src: Path, dst: Path) -> None:
+        if dst.exists() or dst.is_symlink():
+            dst.unlink()
+        try:
+            os.link(src.resolve(), dst)
+        except OSError:
+            shutil.copy2(src.resolve(), dst)
+
     artifacts = {}
-    # Link/stage fused HF/vLLM files, GGUF, and MLX adapter without duplicating multi-GB blobs unnecessarily
     if args.fused.exists():
         for p in sorted(args.fused.iterdir()):
             if p.is_file() and p.name != "README.md":
                 dst = args.out / p.name
-                if dst.exists() or dst.is_symlink():
-                    dst.unlink()
-                dst.symlink_to(p.resolve())
+                link_or_copy(p, dst)
                 artifacts[p.name] = {"bytes": p.stat().st_size, "sha256": sha256_file(p)}
 
     if args.gguf.exists():
         dst_gguf = args.out / args.gguf.name
-        if dst_gguf.exists() or dst_gguf.is_symlink():
-            dst_gguf.unlink()
-        dst_gguf.symlink_to(args.gguf.resolve())
+        link_or_copy(args.gguf, dst_gguf)
         artifacts[args.gguf.name] = {"bytes": args.gguf.stat().st_size, "sha256": sha256_file(args.gguf)}
 
     mlx_sub = args.out / "mlx_lora_adapter"
@@ -88,14 +94,12 @@ def main() -> None:
         src = args.adapter / name
         if src.exists():
             dst = mlx_sub / name
-            if dst.exists() or dst.is_symlink():
-                dst.unlink()
-            dst.symlink_to(src.resolve())
+            link_or_copy(src, dst)
             artifacts[f"mlx_lora_adapter/{name}"] = {"bytes": src.stat().st_size, "sha256": sha256_file(src)}
 
     manifest = {
         "release_bundle": str(args.out),
-        "upload_command": f"huggingface-cli upload <your-hf-org>/LokalSOC-DE-4B {args.out} .",
+        "upload_command": f"huggingface-cli upload jonprompter/LokalSOC-DE-4B {args.out} .",
         "artifacts": artifacts,
     }
     (args.out / "release_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
