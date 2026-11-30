@@ -51,7 +51,9 @@ def test_readonly_siem_connector_executes_approved_template():
     conn = ReadOnlySIEMConnector()
     q = ReadOnlyQueryCall(template_id="AUTH_HISTORY_V1", arguments={"user": "user_018", "window": "24h"})
     res = conn.execute_template(q)
-    assert res["status"] == "READ_ONLY_EXECUTED"
+    # No SIEM backend is wired: connector must say so, never fake execution.
+    assert res["status"] == "NOT_EXECUTED_NO_SIEM_BACKEND"
+    assert res["results"] is None
     assert res["mutating_action_performed"] is False
     assert "SELECT" in res["parameterized_query"]
 

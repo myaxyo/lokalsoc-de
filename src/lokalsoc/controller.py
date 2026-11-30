@@ -1,4 +1,4 @@
-"""HESP (arXiv:2609.33446) & ALERT-BENCH / AIDA (arXiv:2610.10608) Decision Controller & Confidence Calibrator."""
+"""Deterministic decision controller & confidence calibrator (project-internal heuristic policy; see docs/AUDIT_2026.md H-5)."""
 
 from __future__ import annotations
 
@@ -54,7 +54,10 @@ class HESPDecisionController:
         if len(cited_sources) >= 2 and not output.contradicting_event_ids:
             calibrated = min(0.97, calibrated + 0.04)
 
-        return round(min(0.98, max(0.51, calibrated)), 2)
+        # No arbitrary 0.51 floor: confidence may fall below 0.5 when evidence
+        # is weak. Only numerical clamping is applied; fitted calibration lives
+        # in configs/controller_calibrated.json when available.
+        return round(min(0.98, max(0.01, calibrated)), 4)
 
     @staticmethod
     def _select_information_gain_queries(
@@ -119,6 +122,8 @@ class HESPDecisionController:
             "raw_confidence": validated_output.confidence,
             "calibrated_confidence": validated_output.confidence,
             "human_approval_required": True,
+            "temperature": self.temperature,
+            "min_close_confidence": self.min_close_confidence,
         }
 
         verdict = validated_output.verdict
@@ -175,6 +180,14 @@ class HESPDecisionController:
                 reason_codes.append("PREMATURE_CLOSE_PREVENTED_BY_HESP")
             nis2 = NIS2Relevance.UNDETERMINED
 
+        # 2b. Fail-closed evidence gate: no verified citation -> no ESCALATE/CLOSE.
+        if verdict in {Verdict.ESCALATE, Verdict.CLOSE} and not supporting_ids:
+            controller_log["no_verified_evidence_override"] = True
+            verdict = Verdict.INVESTIGATE
+            if "NO_VERIFIED_EVIDENCE_CITATION" not in reason_codes:
+                reason_codes.append("NO_VERIFIED_EVIDENCE_CITATION")
+            nis2 = NIS2Relevance.UNDETERMINED
+
         # 3. HESP Probing Policy: Ensure read-only queries are populated whenever further investigation is needed
         if verdict in {Verdict.INVESTIGATE, Verdict.ESCALATE} and not queries:
             queries = self._select_information_gain_queries(bundle, verdict, missing_evidence)
@@ -199,6 +212,17 @@ class HESPDecisionController:
         )
         cal_conf = self.calibrate_confidence(validated_output.confidence, bundle, temp_output)
         controller_log["calibrated_confidence"] = cal_conf
+
+        # Wire the (previously dead) minimum-confidence gate for CLOSE decisions.
+        # NOTE: temperature/min_close are heuristics, NOT fitted on held-out data;
+        # see docs/AUDIT_2026.md. They must be recalibrated before production use.
+        if verdict == Verdict.CLOSE and cal_conf < self.min_close_confidence:
+            controller_log["low_confidence_close_blocked"] = True
+            verdict = Verdict.INVESTIGATE
+            if "LOW_CONFIDENCE_CLOSE_BLOCKED" not in reason_codes:
+                reason_codes.append("LOW_CONFIDENCE_CLOSE_BLOCKED")
+            if not queries:
+                queries = self._select_information_gain_queries(bundle, verdict, missing_evidence)
 
         final_output = LokalSOCOutput(
             verdict=verdict,

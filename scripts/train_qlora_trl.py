@@ -41,7 +41,8 @@ def run_cuda_qlora_sft(config_path: Path, lora_rank_override: int | None = None)
         device_map="auto",
         torch_dtype=torch.bfloat16,
     )
-    model = prepare_model_for_kbit_training(model)
+    model.config.use_cache = False
+    model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
 
     peft_config = LoraConfig(
         r=rank,
@@ -54,13 +55,25 @@ def run_cuda_qlora_sft(config_path: Path, lora_rank_override: int | None = None)
     model = get_peft_model(model, peft_config)
     model.print_trainable_parameters()
 
-    dataset = load_dataset(
+    # Prompt/completion columns: TRL trains on completion tokens only for this
+    # format (former raw "messages" path relied on implicit template handling and
+    # risked full-sequence loss incl. system prompt + untrusted telemetry).
+    raw = load_dataset(
         "json",
         data_files={
-            "train": str(PROJECT_ROOT / "data" / "mlx_sft" / "train.jsonl"),
-            "validation": str(PROJECT_ROOT / "data" / "mlx_sft" / "valid.jsonl"),
+            "train": str(PROJECT_ROOT / "data" / "mlx_sft_v2_balanced" / "train.jsonl"),
+            "validation": str(PROJECT_ROOT / "data" / "mlx_sft_v2_balanced" / "valid.jsonl"),
         },
     )
+
+    def to_prompt_completion(batch):
+        prompts, completions = [], []
+        for msgs in batch["messages"]:
+            prompts.append(tokenizer.apply_chat_template(msgs[:-1], tokenize=False, add_generation_prompt=True))
+            completions.append(msgs[-1]["content"] + tokenizer.eos_token)
+        return {"prompt": prompts, "completion": completions}
+
+    dataset = raw.map(to_prompt_completion, batched=True, remove_columns=raw["train"].column_names)
 
     sft_args = SFTConfig(
         output_dir=out_dir,
@@ -83,6 +96,8 @@ def run_cuda_qlora_sft(config_path: Path, lora_rank_override: int | None = None)
         save_strategy=cfg["training"]["save_strategy"],
         save_steps=cfg["training"]["save_steps"],
         load_best_model_at_end=True,
+        packing=False,  # never pack across investigation boundaries (label leakage)
+        gradient_checkpointing_kwargs={"use_reentrant": False},
     )
 
     trainer = SFTTrainer(

@@ -1,0 +1,33 @@
+# Qwen2.5 numerical-stability retry after val_loss=NaN at iteration 100.
+# Failed run receipt: checkpoints/qwen25_nan_training.log (SHA-256 recorded in
+# checkpoints/qwen25_recovery.json). Saved tensors through iter 75 were finite.
+# Same 285 iterations/data/seed; lower peak LR and longer warmup only.
+model: "mlx-community/Qwen2.5-7B-Instruct-4bit"
+train: true
+fine_tune_type: "lora"
+data: "data/mlx_sft_v2_balanced"
+seed: 42
+num_layers: 16
+batch_size: 1
+grad_accumulation_steps: 2
+iters: 285
+val_batches: 10
+learning_rate: 5.0e-6
+lr_schedule:
+  name: "cosine_decay"
+  arguments: [5.0e-6, 285, 2.0e-6]
+  warmup: 50
+  warmup_init: 1.0e-6
+steps_per_report: 10
+steps_per_eval: 25
+save_every: 25
+adapter_path: "checkpoints/lokalsoc-de-7b-qlora-v2-ait"
+max_seq_length: 3840
+grad_checkpoint: true
+mask_prompt: true
+optimizer: "adamw"
+
+lora_parameters:
+  rank: 32
+  dropout: 0.05
+  scale: 2.0

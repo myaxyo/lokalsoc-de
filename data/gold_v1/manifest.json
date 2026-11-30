@@ -1,0 +1,198 @@
+{
+  "dataset": "GOLD v1 — frozen two-pass evidence-reviewed evaluation bundles",
+  "human_expert_review": false,
+  "label_provenance": "deterministic PASS1 evidence policy + adversarial PASS2; NOT expert verified; AIT silver labels were not used for final labels",
+  "seed": 20261122,
+  "n": 219,
+  "sources": {
+    "AIT-ADS held-out scenarios": 147,
+    "Splunk Attack Data": 72
+  },
+  "verdicts": {
+    "INVESTIGATE": 174,
+    "CLOSE": 25,
+    "ESCALATE": 20
+  },
+  "attack_classes": {
+    "AIT-benign": 120,
+    "AIT-dnsteal": 8,
+    "AIT-network_scans": 5,
+    "AIT-webshell": 1,
+    "AIT-cracking": 3,
+    "AIT-privilege_escalation": 2,
+    "AIT-wpscan": 1,
+    "AIT-dirb": 2,
+    "AIT-service_stop": 2,
+    "AIT-reverse_shell": 2,
+    "AIT-service_scans": 1,
+    "T1003.001/atomic_red_team": 1,
+    "T1027/atomic_red_team": 8,
+    "T1078/defaultaccount": 3,
+    "T1105/atomic_red_team": 8,
+    "T1490/atomic_red_team": 8,
+    "T1505.003/T1505.003": 2,
+    "T1547.001/atomic_red_team": 5,
+    "T1047/atomic_red_team": 8,
+    "T1053.005/atomic_red_team": 8,
+    "T1082/atomic_red_team": 8,
+    "T1021.002/atomic_red_team": 1,
+    "T1059.003/cmd_spawns_cscript": 8,
+    "T1562.001/atomic_red_team": 4
+  },
+  "pass_two_overturns": 53,
+  "changes_from_source_silver": 47,
+  "held_out_ait_scenarios": [
+    "russellmitchell",
+    "wheeler"
+  ],
+  "gold_out_of_training": true,
+  "splunk_pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+  "splunk_license": "Apache-2.0",
+  "splunk_license_sha256": "8505946b2464fa90223996d99eecbc7639a86648ca071f0cac21695be2623a0a",
+  "splunk_source_files": [
+    {
+      "path": "datasets/attack_techniques/T1003.001/atomic_red_team/createdump_windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1003.001/atomic_red_team/createdump_windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "b898327b2b446ba63c13934d50c899eb4b2ee2c722a7c6c4a1dae6c515720001",
+      "bytes": 10636,
+      "verified_sha256": "b898327b2b446ba63c13934d50c899eb4b2ee2c722a7c6c4a1dae6c515720001",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1027/atomic_red_team/windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1027/atomic_red_team/windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "43562f5040d3c1ec604fe917d6aaec43c8a48c073a3c49e439326e28845e5c38",
+      "bytes": 11316256,
+      "verified_sha256": "43562f5040d3c1ec604fe917d6aaec43c8a48c073a3c49e439326e28845e5c38",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1059.001/atomic_red_team/captcha_windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1059.001/atomic_red_team/captcha_windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "2349326b9042ba212dc16a4764a2cd1fbfa318a792c5591594b77bbfd20ddc9e",
+      "bytes": 2153,
+      "verified_sha256": "2349326b9042ba212dc16a4764a2cd1fbfa318a792c5591594b77bbfd20ddc9e",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1078/defaultaccount/windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1078/defaultaccount/windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "410bda666eef3df47b3634b9dec8de4b861132bf00fe1aa7fc9f09681f20c09e",
+      "bytes": 23461,
+      "verified_sha256": "410bda666eef3df47b3634b9dec8de4b861132bf00fe1aa7fc9f09681f20c09e",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1105/atomic_red_team/windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1105/atomic_red_team/windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "bd6bbf7884f44274988d159bcb3249505dc53623e551892b54a3fc87db06e18c",
+      "bytes": 3625178,
+      "verified_sha256": "bd6bbf7884f44274988d159bcb3249505dc53623e551892b54a3fc87db06e18c",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1490/atomic_red_team/windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1490/atomic_red_team/windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "b2d2d3e6a15185fa73e7ace39dd57a3d499f65a462f7101b215161e1ccbb8e96",
+      "bytes": 510708,
+      "verified_sha256": "b2d2d3e6a15185fa73e7ace39dd57a3d499f65a462f7101b215161e1ccbb8e96",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1505.003/moveit_windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1505.003/moveit_windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "90742ea18f8421e91e0321cadcd02f2e7fae84b22b2b4549b08a24f21b2de931",
+      "bytes": 5813,
+      "verified_sha256": "90742ea18f8421e91e0321cadcd02f2e7fae84b22b2b4549b08a24f21b2de931",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1547.001/atomic_red_team/bootexecute-windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1547.001/atomic_red_team/bootexecute-windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "250282b2b0ccfe81a2d40f2fd21ccdaeba15d1b17f46ba102f9fd67f61d6b284",
+      "bytes": 21929,
+      "verified_sha256": "250282b2b0ccfe81a2d40f2fd21ccdaeba15d1b17f46ba102f9fd67f61d6b284",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1047/atomic_red_team/windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1047/atomic_red_team/windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "64651720e10813aa57d0f25ce149005ab06039b1974dbc09818b1fb45fbbc196",
+      "bytes": 11815541,
+      "verified_sha256": "64651720e10813aa57d0f25ce149005ab06039b1974dbc09818b1fb45fbbc196",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1053.005/atomic_red_team/windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1053.005/atomic_red_team/windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "d346ab6c75b3151217dfc2c4c166c951fc16d68c31b7d5a8f3e577d9545ff9f0",
+      "bytes": 11410982,
+      "verified_sha256": "d346ab6c75b3151217dfc2c4c166c951fc16d68c31b7d5a8f3e577d9545ff9f0",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1082/atomic_red_team/windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1082/atomic_red_team/windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "5de7771a04caafaef69d6b98a4079681c54b34129007445efbf0a8d0efcf0dad",
+      "bytes": 11738807,
+      "verified_sha256": "5de7771a04caafaef69d6b98a4079681c54b34129007445efbf0a8d0efcf0dad",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1021.002/atomic_red_team/smbexec_windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1021.002/atomic_red_team/smbexec_windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "2d29d8d01bb1d328a65e39963bd8c1945be271d40d9a2ca0507b8fc20bfd98cd",
+      "bytes": 5577,
+      "verified_sha256": "2d29d8d01bb1d328a65e39963bd8c1945be271d40d9a2ca0507b8fc20bfd98cd",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1059.003/cmd_spawns_cscript/windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1059.003/cmd_spawns_cscript/windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "8754cc0b57729054c87f9f5b2c79d648564f63dc91a23a73ba58ff410ca7f313",
+      "bytes": 1645203,
+      "verified_sha256": "8754cc0b57729054c87f9f5b2c79d648564f63dc91a23a73ba58ff410ca7f313",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1218.005/atomic_red_team/mshta_tasks_windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1218.005/atomic_red_team/mshta_tasks_windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "a8f64b9d6ebb3e5d46be1c3cff44a820edc1ce65df5fbf0e75da22d157cbe243",
+      "bytes": 1031,
+      "verified_sha256": "a8f64b9d6ebb3e5d46be1c3cff44a820edc1ce65df5fbf0e75da22d157cbe243",
+      "cache_reused_after_hash_verification": true
+    },
+    {
+      "path": "datasets/attack_techniques/T1562.001/atomic_red_team/hvci_windows-sysmon.log",
+      "source_url": "https://raw.githubusercontent.com/splunk/attack_data/5879f5423e6c08df2b22b63f7b36e84866f9c51c/datasets/attack_techniques/T1562.001/atomic_red_team/hvci_windows-sysmon.log",
+      "pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+      "lfs_sha256": "c7f4485d1cc21f919d6aa985ccdbc36d8553b20c9cf34c4a19e9dba46395ee1c",
+      "bytes": 19322,
+      "verified_sha256": "c7f4485d1cc21f919d6aa985ccdbc36d8553b20c9cf34c4a19e9dba46395ee1c",
+      "cache_reused_after_hash_verification": true
+    }
+  ],
+  "rejected_splunk_source_files": [
+    {
+      "path": "datasets/attack_techniques/T1055/cobalt_strike/windows-sysmon.log",
+      "reason": "Refusing unexpectedly large sample datasets/attack_techniques/T1055/cobalt_strike/windows-sysmon.log: 156544278 bytes"
+    }
+  ],
+  "gold_sha256": "d6f4054d743a9c22ee491b887769a56fa69fa564826aa0ba7c34f931fd1d6749",
+  "review_log_sha256": "5f89fddf5a3355fe81fbcdd5b62bfea80de82f8c9b6b3281a4815bb5a94a3ce4",
+  "creation_command": ".venv/bin/python scripts/build_gold_set.py --ait-count 147 --seed 20261122"
+}

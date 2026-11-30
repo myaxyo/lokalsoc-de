@@ -5,8 +5,12 @@ from __future__ import annotations
 import hashlib
 import hmac
 import ipaddress
+import logging
+import os
 import re
-from typing import Dict, Tuple
+from typing import Any, Dict, Optional, Tuple
+
+logger = logging.getLogger(__name__)
 from lokalsoc.schemas import EvidenceEvent, InvestigationBundle, NormalizedAlert
 
 
@@ -28,8 +32,17 @@ PSEUDO_TOKEN_RE = re.compile(r"^(user|host|int_ip|email)_[0-9a-f]{3,12}$")
 class PrivacyFilter:
     """Deterministic HMAC-SHA256 pseudonymizer for employee identifiers, hosts, emails, and internal IPs."""
 
-    def __init__(self, secret_salt: str = "lokalsoc-dsgvo-local-salt-v1") -> None:
-        self._salt = secret_salt.encode("utf-8")
+    def __init__(self, secret_salt: Optional[str] = None) -> None:
+        # Secret must come from the deployment (env/secret manager), never from source.
+        # The former hard-coded salt made every pseudonym reversible by dictionary attack.
+        secret = secret_salt or os.environ.get("LOKALSOC_PSEUDO_SECRET")
+        self.using_dev_secret = secret is None
+        if secret is None:
+            if os.environ.get("LOKALSOC_ENV") == "production":
+                raise RuntimeError("LOKALSOC_PSEUDO_SECRET must be set in production.")
+            logger.warning("PrivacyFilter: LOKALSOC_PSEUDO_SECRET not set; dev-only secret in use.")
+            secret = "dev-only-insecure-secret"
+        self._salt = secret.encode("utf-8")
         self._forward_map: Dict[Tuple[str, str], str] = {}
         self._reverse_vault: Dict[str, str] = {}
         self._counters: Dict[str, int] = {"user": 0, "host": 0, "int_ip": 0, "email": 0}
@@ -51,14 +64,16 @@ class PrivacyFilter:
         key = (kind, clean.lower())
         if key in self._forward_map:
             return self._forward_map[key]
-        # Deterministic 3-digit index derived from HMAC-SHA256 or sequential counter
-        digest = hmac.new(self._salt, f"{kind}:{clean.lower()}".encode("utf-8"), hashlib.sha256).hexdigest()
-        short_id = f"{int(digest[:6], 16) % 900 + 100:03d}"
-        token = f"{kind}_{short_id}"
-        # Handle potential collision in same session
-        while token in self._reverse_vault and self._reverse_vault[token] != clean:
-            short_id = f"{(int(short_id) + 1) % 900 + 100:03d}"
-            token = f"{kind}_{short_id}"
+        # 32-bit HMAC token space (former 900-value space collided by birthday bound
+        # at ~35 principals and was trivially enumerable).
+        attempt = 0
+        while True:
+            msg = f"{kind}:{clean.lower()}:{attempt}".encode("utf-8")
+            digest = hmac.new(self._salt, msg, hashlib.sha256).hexdigest()
+            token = f"{kind}_{digest[:8]}"
+            if token not in self._reverse_vault or self._reverse_vault[token] == clean:
+                break
+            attempt += 1
         self._forward_map[key] = token
         self._reverse_vault[token] = clean
         return token
@@ -92,6 +107,16 @@ class PrivacyFilter:
             if rep != ip_match:
                 out = out.replace(ip_match, rep)
         return out
+
+    def _scrub_metadata(self, value: Any, replacements: Dict[str, str]) -> Any:
+        """Metadata is attacker/PII-bearing free-form data; it must not bypass scrubbing."""
+        if isinstance(value, str):
+            return self.scrub_free_text(value, replacements)
+        if isinstance(value, dict):
+            return {k: self._scrub_metadata(v, replacements) for k, v in value.items()}
+        if isinstance(value, list):
+            return [self._scrub_metadata(v, replacements) for v in value]
+        return value
 
     def pseudonymize_bundle(self, bundle: InvestigationBundle) -> Tuple[InvestigationBundle, Dict[str, str]]:
         """Returns a pseudonymized copy of the InvestigationBundle and the local vault mapping."""
@@ -136,7 +161,7 @@ class PrivacyFilter:
                     rule_id=ev.rule_id,
                     severity=ev.severity,
                     message=new_msg,
-                    metadata=ev.metadata,
+                    metadata=self._scrub_metadata(ev.metadata, replacements),
                 )
             )
 

@@ -64,8 +64,8 @@ The architecture enforces strict separation between **untrusted telemetry parsin
 +-----------------------------------------------------------------------------------+
 | 8. HESP / AIDA DECISION CONTROLLER (src/lokalsoc/controller.py)                   |
 |    - Empirical temperature scaling for confidence calibration                     |
-|    - HESP (arXiv:2609.33446) information-gain stopping criteria                   |
-|    - AIDA (arXiv:2610.10608) dialectical contradiction & injection flip guard     |
+|    - Controller information-gain stopping criteria (heuristic)                   |
+|    - Controller contradiction & injection flip guard (heuristic)     |
 |    - Enforces human-in-the-loop (Zero autonomous isolation/blocking/closure)      |
 +-----------------------------------------+-----------------------------------------+
                                           |

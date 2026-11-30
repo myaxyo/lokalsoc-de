@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<style>text{font-family:-apple-system,sans-serif;fill:#1c2940}.grid{stroke:#d7deeb;stroke-width:1}.train{fill:none;stroke-width:2.5}</style>
+<text x="80" y="32" font-size="20" font-weight="600">Measured QLoRA loss — mlx-community/Qwen3-4B-Instruct-2507-4bit</text>
+<text x="80" y="54" font-size="12">seed=42 | adapter SHA-256=bd95419a4c3a5938bacde5b9218ab73da37cb75d3260508e731426b198e26e71</text>
+<text x="80" y="72" font-size="12">Log scale; silver validation labels. Loss is not verdict/safety accuracy.</text>
+<line class="grid" x1="80.00" x2="80.00" y1="80" y2="480"/>
+<text x="80.00" y="504" text-anchor="middle" font-size="12">0</text>
+<line class="grid" x1="150.18" x2="150.18" y1="80" y2="480"/>
+<text x="150.18" y="504" text-anchor="middle" font-size="12">25</text>
+<line class="grid" x1="220.35" x2="220.35" y1="80" y2="480"/>
+<text x="220.35" y="504" text-anchor="middle" font-size="12">50</text>
+<line class="grid" x1="290.53" x2="290.53" y1="80" y2="480"/>
+<text x="290.53" y="504" text-anchor="middle" font-size="12">75</text>
+<line class="grid" x1="360.70" x2="360.70" y1="80" y2="480"/>
+<text x="360.70" y="504" text-anchor="middle" font-size="12">100</text>
+<line class="grid" x1="430.88" x2="430.88" y1="80" y2="480"/>
+<text x="430.88" y="504" text-anchor="middle" font-size="12">125</text>
+<line class="grid" x1="501.05" x2="501.05" y1="80" y2="480"/>
+<text x="501.05" y="504" text-anchor="middle" font-size="12">150</text>
+<line class="grid" x1="571.23" x2="571.23" y1="80" y2="480"/>
+<text x="571.23" y="504" text-anchor="middle" font-size="12">175</text>
+<line class="grid" x1="641.40" x2="641.40" y1="80" y2="480"/>
+<text x="641.40" y="504" text-anchor="middle" font-size="12">200</text>
+<line class="grid" x1="711.58" x2="711.58" y1="80" y2="480"/>
+<text x="711.58" y="504" text-anchor="middle" font-size="12">225</text>
+<line class="grid" x1="781.75" x2="781.75" y1="80" y2="480"/>
+<text x="781.75" y="504" text-anchor="middle" font-size="12">250</text>
+<line class="grid" x1="851.93" x2="851.93" y1="80" y2="480"/>
+<text x="851.93" y="504" text-anchor="middle" font-size="12">275</text>
+<line class="grid" x1="80" x2="880" y1="532.59" y2="532.59"/>
+<text x="68" y="536.59" text-anchor="end" font-size="12">0.01</text>
+<line class="grid" x1="80" x2="880" y1="340.50" y2="340.50"/>
+<text x="68" y="344.50" text-anchor="end" font-size="12">0.1</text>
+<line class="grid" x1="80" x2="880" y1="148.40" y2="148.40"/>
+<text x="68" y="152.40" text-anchor="end" font-size="12">1</text>
+<line class="grid" x1="80" x2="880" y1="-43.70" y2="-43.70"/>
+<text x="68" y="-39.70" text-anchor="end" font-size="12">10</text>
+<polyline class="train" stroke="#1570c5" points="108.07,80.00 136.14,95.88 164.21,130.18 192.28,161.48 220.35,198.00 248.42,240.05 276.49,299.63 304.56,322.95 332.63,310.34 360.70,349.76 388.77,349.80 416.84,350.26 444.91,359.09 472.98,383.69 501.05,374.98 529.12,389.99 557.19,408.88 585.26,391.47 613.33,403.17 641.40,423.16 669.47,436.78 697.54,423.58 725.61,441.71 753.68,436.71 781.75,436.23 809.82,453.73 837.89,447.54 865.96,446.47 880.00,480.00"/>
+<line x1="700" x2="735" y1="95" y2="95" stroke="#1570c5" stroke-width="3"/>
+<text x="745" y="100" font-size="13">train (n=29)</text>
+<polyline class="train" stroke="#d94f3d" points="80.00,83.07 147.37,140.95 217.54,214.34 287.72,297.75 357.89,331.13 428.07,387.01 498.25,390.47 568.42,394.32 638.60,414.89 708.77,417.70 778.95,437.60 849.12,445.52 877.19,476.46"/>
+<line x1="700" x2="735" y1="119" y2="119" stroke="#d94f3d" stroke-width="3"/>
+<text x="745" y="124" font-size="13">validation (n=13)</text>
+<text x="480.0" y="545" text-anchor="middle" font-size="13">Optimizer iteration</text>
+<text x="20" y="280.0" text-anchor="middle" font-size="13" transform="rotate(-90 20 280.0)">Loss (log10)</text>
+</svg>

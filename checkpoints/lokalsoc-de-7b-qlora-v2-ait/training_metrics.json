@@ -1,0 +1,22 @@
+{
+  "model_base": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+  "source_config": "configs/qlora_mlx_v2_ait_qwen25_stable.yaml",
+  "status": "ABORTED_NON_FINITE_VAL_LOSS_AT_ITER_274_PRESERVED_ITER_250",
+  "last_clean_finite_iteration": 250,
+  "planned_iterations": 285,
+  "aborted_iteration": 274,
+  "adapter_sha256": "25aa84789aee4aa0e6918ef2ab8672bf0bfa081dd85dfa8e4a769e1438e95bde",
+  "adapter_tensors": 224,
+  "adapter_nan_tensors": 0,
+  "adapter_inf_tensors": 0,
+  "initial_val_loss": 1.432,
+  "val_loss_at_iter_250": 0.021,
+  "wall_time_sec_until_abort": 7587.133,
+  "fresh_process_5case_gate": {
+    "passed": false,
+    "schema_valid_count": 3,
+    "n": 5,
+    "report": "checkpoints/lokalsoc-de-7b-qlora-v2-ait/artifact_load_gate.json"
+  },
+  "log_file": "checkpoints/qwen25_v2_full_training_stable.log"
+}

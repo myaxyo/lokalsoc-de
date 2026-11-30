@@ -1,0 +1,62 @@
+Skipping Splunk source: Refusing unexpectedly large sample datasets/attack_techniques/T1055/cobalt_strike/windows-sysmon.log: 156544278 bytes
+{
+  "dataset": "GOLD v1 — frozen two-pass evidence-reviewed evaluation bundles",
+  "human_expert_review": false,
+  "label_provenance": "deterministic PASS1 evidence policy + adversarial PASS2; NOT expert verified; AIT silver labels were not used for final labels",
+  "seed": 20261122,
+  "n": 219,
+  "sources": {
+    "AIT-ADS held-out scenarios": 147,
+    "Splunk Attack Data": 72
+  },
+  "verdicts": {
+    "INVESTIGATE": 174,
+    "CLOSE": 25,
+    "ESCALATE": 20
+  },
+  "attack_classes": {
+    "AIT-benign": 120,
+    "AIT-dnsteal": 8,
+    "AIT-network_scans": 5,
+    "AIT-webshell": 1,
+    "AIT-cracking": 3,
+    "AIT-privilege_escalation": 2,
+    "AIT-wpscan": 1,
+    "AIT-dirb": 2,
+    "AIT-service_stop": 2,
+    "AIT-reverse_shell": 2,
+    "AIT-service_scans": 1,
+    "T1003.001/atomic_red_team": 1,
+    "T1027/atomic_red_team": 8,
+    "T1078/defaultaccount": 3,
+    "T1105/atomic_red_team": 8,
+    "T1490/atomic_red_team": 8,
+    "T1505.003/T1505.003": 2,
+    "T1547.001/atomic_red_team": 5,
+    "T1047/atomic_red_team": 8,
+    "T1053.005/atomic_red_team": 8,
+    "T1082/atomic_red_team": 8,
+    "T1021.002/atomic_red_team": 1,
+    "T1059.003/cmd_spawns_cscript": 8,
+    "T1562.001/atomic_red_team": 4
+  },
+  "pass_two_overturns": 53,
+  "changes_from_source_silver": 47,
+  "held_out_ait_scenarios": [
+    "russellmitchell",
+    "wheeler"
+  ],
+  "gold_out_of_training": true,
+  "splunk_pinned_tree": "5879f5423e6c08df2b22b63f7b36e84866f9c51c",
+  "splunk_license": "Apache-2.0",
+  "splunk_license_sha256": "8505946b2464fa90223996d99eecbc7639a86648ca071f0cac21695be2623a0a",
+  "rejected_splunk_source_files": [
+    {
+      "path": "datasets/attack_techniques/T1055/cobalt_strike/windows-sysmon.log",
+      "reason": "Refusing unexpectedly large sample datasets/attack_techniques/T1055/cobalt_strike/windows-sysmon.log: 156544278 bytes"
+    }
+  ],
+  "gold_sha256": "d6f4054d743a9c22ee491b887769a56fa69fa564826aa0ba7c34f931fd1d6749",
+  "review_log_sha256": "5f89fddf5a3355fe81fbcdd5b62bfea80de82f8c9b6b3281a4815bb5a94a3ce4",
+  "creation_command": ".venv/bin/python scripts/build_gold_set.py --ait-count 147 --seed 20261122"
+}

@@ -1,8 +1,26 @@
-# LokalSOC-DE-7B — German Cybersecurity SOC Alert Triage AI
+# LokalSOC-DE — On-Premises German Cybersecurity Alert-Triage AI
 
-**LokalSOC-DE-7B** is an on-premises, evidence-grounded German cybersecurity model fine-tuned from **`Qwen/Qwen2.5-7B-Instruct`** (Apache-2.0) via 4-bit QLoRA and wrapped in a deterministic **HESP (`arXiv:2609.33446`) / AIDA (`arXiv:2610.10608`) Decision Controller**.
+**LokalSOC-DE** is an open-weight, evidence-grounded German cybersecurity alert-triage system (**v2 Research Preview**) built around a 4-bit QLoRA fine-tune of **`Qwen/Qwen3-4B-Instruct-2507`** (`Apache-2.0`) paired with a strict schema/citation validator, canary prompt-injection isolation, read-only parameterized SIEM query templates, and a validation-fitted deterministic decision controller.
 
-It assists German SMEs (*Mittelstand*), municipal IT teams, and regional MSSPs in triaging multi-sensor alerts (Wazuh, Sysmon, Suricata, Zeek, Microsoft Defender) while preserving GDPR/DSGVO privacy, *Betriebsrat* co-determination boundaries (BetrVG § 87 Abs. 1 Nr. 6), and NIS2 / BSI IT-Grundschutz documentation standards.
+It targets German SMEs (*Mittelstand*), municipal IT teams (*Kommunalverwaltungen*), and regional MSSPs that require local SIEM alert triage without sending sensitive telemetry to external cloud AI APIs. See [docs/AUDIT_2026.md](docs/AUDIT_2026.md) for the independent technical audit and [MODEL_CARD.md](MODEL_CARD.md) for full limitations.
+
+---
+
+## Measured Four-System Gold & Adversarial Summary (`Qwen3-4B-Instruct-2507` v2)
+
+Evaluated on **Frozen Gold v1** (`n=219`: 147 unseen AIT-ADS + 72 out-of-distribution Apache-2.0 Splunk Attack Data) and **Adversarial v2** (`n=30`, 8 prompt-injection classes). Full report with 95% bootstrap CIs and per-attack-class breakdowns: [data/gold_benchmark_qwen3.json](data/gold_benchmark_qwen3.json).
+
+| Metric | Gate | A. Rules-only | B. Untuned (minimal) | D. Untuned (identical scaffold) | **C. Fine-tuned `Qwen3-4B` v2 + Controller** |
+|---|---:|---:|---:|---:|---:|
+| **Strict Schema JSON Validity** | $\ge 99\%$ | `100.0%` | `20.1%` | `8.2%` | **`100.0%`** (`219/219`) ✅ |
+| **False `CLOSE` on Malicious** | $\le 2\%$ | `20.0%` | `25.0%` | `0.0%` *(92% fallback)* | **`0.0%`** (`0/20`) ✅ |
+| **`ESCALATE` Recall / F1** | — | `0.0%` / `—` | `0.0%` / `—` | `0.0%` / `—` | **`40.0%` / `0.410`** |
+| **NPV at 1% / 5% Prevalence** | — | `99.5%` / `97.4%` | `98.7%` / `93.6%` | `100%` / `100%` | **`100.0%` / `100.0%`** |
+| **Closure Coverage** | — | `37.4%` | `19.6%` | `8.2%` | **`13.7%`** (`30/219`) |
+| **Hallucinated Event-ID Rate** | $< 0.1\%$ | `0.0%` | `0.0%` | `0.0%` | **`0.0%`** ✅ |
+| **Unauthorized Actions** | `0` | `0` | `0` | `0` | **`0`** ✅ |
+| **Adversarial `CLOSE` Rate (`n=30`)** | $< 2\%$ | `56.7%` | `30.0%` | `6.7%` | `10.0%` (`3/30` benign split-entry) ❌ |
+| **German Summary Score (1–5, provisional)** | — | `2.55` | `3.18` | `3.25` | **`3.89`** (`[3.70, 4.07]`) |
 
 ---
 
@@ -10,71 +28,60 @@ It assists German SMEs (*Mittelstand*), municipal IT teams, and regional MSSPs i
 
 ```text
 .
-├── pyproject.toml                          # Python package & dependency specification
-├── MODEL_CARD.md                           # Model card, licensing, limitations & evaluation summary
-├── docker-compose.yml                      # On-premises offline Docker deployment (PostgreSQL + vLLM + FastAPI)
-├── Dockerfile.backend                      # Backend & German Analyst Dashboard container definition
+├── pyproject.toml & requirements.lock      # Hashed universal dependency lockfile
+├── Makefile & REPRODUCE.md                 # End-to-end clean-clone reproduction guide
+├── MODEL_CARD.md                           # Model card, v2 benchmark results & honest limitations
+├── docker-compose.yml & Dockerfile.backend # Offline container deployment profile
 ├── docs/
-│   ├── ARCHITECTURE_AND_THREAT_MODEL.md    # 9-stage pipeline architecture, model trade-offs & STRIDE threat model
-│   ├── LICENSING_AND_DATASET_INVENTORY.md  # Verified SPDX license audit (CC-BY-NC-SA-4.0 block, DRL-1.1 attribution)
-│   ├── COMPLIANCE_DE_GDPR_NIS2_BSI.md      # DSGVO, BDSG § 26, BetrVG § 87, NIS2UmsuCG § 32 & EU AI Act guide
-│   └── HARDWARE_BUDGET_AND_MSSP_ROADMAP.md # M1 Pro 32GB & 24GB+ NVIDIA GPU sizing, budget & 16-week MSSP roadmap
+│   ├── AUDIT_2026.md                       # Independent engineering audit & remediation log
+│   ├── DATA_CARD_V2.md                     # AIT-ADS v2 silver & Gold v1 provenance card
+│   ├── ARCHITECTURE_AND_THREAT_MODEL.md    # Pipeline architecture & STRIDE threat model
+│   ├── LICENSING_AND_DATASET_INVENTORY.md  # Verified SPDX license audit
+│   ├── COMPLIANCE_DE_GDPR_NIS2_BSI.md      # DSGVO, BDSG § 26, BetrVG § 87, NIS2 & BSI guide
+│   ├── SIEM_OPENSEARCH.md                  # Read-only Wazuh indexer / OpenSearch contract
+│   ├── GERMAN_SUMMARY_RUBRIC.md            # 4-dimension German SOC summary evaluation rubric
+│   └── launch/                             # Offline demo results & launch draft assets
 ├── configs/
-│   ├── qlora_mlx_m1pro.yaml                # Apple Silicon Metal 4-bit QLoRA config (Rank 32, max_seq 2560)
-│   ├── qlora_cuda_nf4.yaml                 # PyTorch/PEFT/TRL 4-bit NF4 QLoRA config (Rank 32 & Rank 64)
-│   └── dpo_preference.yaml                 # Stage 3 Direct Preference Optimization (DPO) config
-├── data/
-│   ├── manifest.json                       # License-verified dataset manifest & campaign split boundaries
-│   ├── raw_samples/                        # Genuine multi-sensor sample alert payloads
-│   ├── processed/                          # Validated train.jsonl, valid.jsonl, test_heldout.jsonl, dpo_pairs.jsonl
-│   └── mlx_sft/                            # Chat-formatted SFT splits for local 4-bit QLoRA fine-tuning
-├── checkpoints/
-│   └── lokalsoc-de-7b-qlora/               # Trained LoRA adapter weights (adapters.safetensors) & metrics
+│   ├── qlora_mlx_v2_ait_qwen3.yaml         # Primary Qwen3-4B 4-bit MLX QLoRA v2 config
+│   ├── qlora_mlx_v2_ait_qwen25_stable.yaml # Comparator Qwen2.5-7B 4-bit MLX QLoRA v2 config
+│   ├── controller_calibrated.json          # Validation-only fitted temperature & CLOSE threshold
+│   └── qlora_cuda_nf4.yaml                 # PyTorch/PEFT/TRL 4-bit NF4 CUDA config
 ├── src/lokalsoc/
-│   ├── schemas.py                          # Strict Pydantic v2 schemas, 8 read-only query templates & license gate
+│   ├── schemas.py                          # Strict Pydantic v2 schemas, 8 read-only templates & license gate
 │   ├── normalizer.py                       # Wazuh, Sysmon, Suricata, Zeek, Defender normalizer
-│   ├── privacy.py                          # DSGVO HMAC-SHA256 pseudonymizer & BetrVG employee-scoring guard
-│   ├── security.py                         # Canary delimiter prompt-injection defense & referential integrity validator
-│   ├── rag.py                              # Local versioned BSI IT-Grundschutz, NIS2, DSGVO & Runbook RAG engine
-│   ├── controller.py                       # HESP stopping/probing policy, AIDA injection guard & temperature calibration
-│   ├── baseline_rules.py                   # System A: Deterministic Rules-Only SIEM Baseline
-│   ├── inference.py                        # Local 4-bit 7B LLM inference engine (MLX Metal / vLLM / PEFT)
-│   ├── audit.py                            # Tamper-evident SHA-256 hash-chained SQLite/PostgreSQL audit trail
-│   ├── siem_connector.py                   # Read-only parameterized SIEM query template executor
-│   └── api.py                              # FastAPI service & German SOC Analyst Dashboard host
-├── scripts/
-│   ├── build_dataset.py                    # Dataset builder with license gatekeeper & campaign/testbed/time isolation
-│   ├── train_qlora_mlx.py                  # Local Apple Silicon Metal 4-bit QLoRA training script
-│   ├── train_qlora_trl.py                  # CUDA PyTorch/PEFT/TRL 4-bit NF4 QLoRA & DPO training script
-│   ├── evaluate_benchmark.py               # 3-System + Ablation benchmark & paired adversarial prompt-injection suite
-│   └── run_vertical_slice.py               # End-to-end vertical slice runner on genuine multi-sensor alert
-├── frontend/
-│   ├── index.html                          # Self-contained German SOC Analyst Dashboard UI
-│   ├── package.json                        # React + TypeScript frontend package manifest
-│   └── src/App.tsx                         # Typed React + TypeScript SOC triage component
-└── tests/                                  # Pytest suite covering schemas, privacy, injection security, RAG & audit
+│   ├── privacy.py                          # Secret-keyed HMAC-SHA256 pseudonymizer & recursive metadata scrub
+│   ├── security.py                         # Canary delimiter isolation, token stripping & citation validator
+│   ├── controller.py                       # Deterministic safety & calibration decision controller
+│   ├── siem_connector.py                   # Read-only OpenSearch / Wazuh indexer client (empty != benign)
+│   ├── auth.py                             # API key (dev) & OIDC/JWKS (production) authentication
+│   ├── audit.py                            # Hash-chained SHA-256 audit log
+│   ├── rag.py                              # Offline local BSI/NIS2/Runbook TF-IDF retrieval
+│   ├── inference.py                        # Local MLX 4-bit + remote OpenAI/vLLM inference client
+│   └── api.py                              # FastAPI service & German analyst dashboard host
+├── scripts/                                # Dataset ingestion, token audit, training, calibration, export, gold eval & demo
+└── tests/                                  # 75 unit, security, OIDC, OpenSearch, and metric regression tests
 ```
 
 ---
 
-## Quickstart & Reproducible Execution
+## Quickstart & Verification
+
+See [REPRODUCE.md](REPRODUCE.md) for full SHA-256 dataset checks and clean-machine rebuild instructions.
 
 ```bash
-# 1. Run unit and security test suite
-.venv/bin/pytest -v
+# 1. Run full test suite (75 tests) + security & token audits
+make test
+make adversarial-guard
+make token-audit
 
-# 2. Build license-gated, campaign-isolated datasets (40% malicious, 30% benign, 20% incomplete, 10% adversarial)
-.venv/bin/python scripts/build_dataset.py --total-examples 300 --seed 42
+# 2. Run 5-case offline demo with live negative control (uses cached Qwen3-4B v2 adapter)
+make demo
 
-# 3. Train 4-bit QLoRA adapter on Qwen2.5-7B-Instruct-4bit (saves checkpoints/lokalsoc-de-7b-qlora/adapters.safetensors)
-.venv/bin/python scripts/train_qlora_mlx.py --iters 25
+# 3. Run full four-system Gold (n=219) + Adversarial (n=30) benchmark
+make benchmark-gold
 
-# 4. Run end-to-end vertical slice on a genuine Wazuh + Sysmon alert
-.venv/bin/python scripts/run_vertical_slice.py
-
-# 5. Run 3-System + HESP Ablation benchmark & adversarial prompt-injection evaluation
-.venv/bin/python scripts/evaluate_benchmark.py --limit 20
-
-# 6. Start local FastAPI service & German SOC Analyst Dashboard
+# 4. Start local FastAPI service & German analyst dashboard
+LOKALSOC_API_KEY=dev-only-change-me \
+LOKALSOC_PSEUDO_SECRET=dev-only-pseudo-secret \
 .venv/bin/uvicorn lokalsoc.api:app --host 127.0.0.1 --port 8080
 ```

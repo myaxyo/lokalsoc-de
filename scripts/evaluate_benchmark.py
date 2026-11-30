@@ -338,9 +338,9 @@ def run_full_benchmark(limit: int = 12) -> Dict[str, Any]:
         ctrl_out, ctrl_log = controller.apply(hardened_bundle, raw_out)
         diag_c2 = copy.deepcopy(diag)
         diag_c2["controller_log"] = ctrl_log
-        diag_c2["json_parse_succeeded"] = True
-        diag_c2["hallucinated_event_ids"] = []
-        diag_c2["rejected_queries"] = []
+        # C2 inherits the raw model's hallucination/query diagnostics: the
+        # controller changes verdicts, it does not retroactively fix citations.
+        # (Former code zeroed these fields, flattering C2's integrity metrics.)
         sys_c2_preds.append((ctrl_out, diag_c2))
         print(
             f"  [LokalSOC-DE-7B {idx+1}/{len(eval_examples)}] GT={ex.ground_truth.verdict.value} "

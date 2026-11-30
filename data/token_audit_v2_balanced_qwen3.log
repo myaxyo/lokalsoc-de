@@ -1,0 +1,5 @@
+.venv/bin/python scripts/audit_sft_tokens.py --model mlx-community/Qwen3-4B-Instruct-2507-4bit --max-seq 3840 \
+		data/mlx_sft_v2_balanced/train.jsonl data/mlx_sft_v2_balanced/valid.jsonl data/mlx_sft_v2_balanced/test.jsonl
+{"file": "data/mlx_sft_v2_balanced/train.jsonl", "n": 372, "tok_min": 1296, "tok_med": 1993, "tok_p95": 3312, "tok_max": 3458, "over_3840": 0, "completion_tok_med": 236, "eos_terminated": "372/372"}
+{"file": "data/mlx_sft_v2_balanced/valid.jsonl", "n": 92, "tok_min": 1289, "tok_med": 2097, "tok_p95": 3035, "tok_max": 3477, "over_3840": 0, "completion_tok_med": 243, "eos_terminated": "92/92"}
+{"file": "data/mlx_sft_v2_balanced/test.jsonl", "n": 89, "tok_min": 1289, "tok_med": 1957, "tok_p95": 3270, "tok_max": 3520, "over_3840": 0, "completion_tok_med": 236, "eos_terminated": "89/89"}

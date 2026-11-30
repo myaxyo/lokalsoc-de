@@ -1,0 +1,12 @@
+.git
+.venv
+.uv-cache
+.gitignore
+checkpoints
+data
+docs
+tests
+*.log
+**/__pycache__
+**/*.pyc
+.DS_Store

@@ -1,0 +1,97 @@
+{
+  "status": "EXECUTED",
+  "base_model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "adapter_sha256": "bd95419a4c3a5938bacde5b9218ab73da37cb75d3260508e731426b198e26e71",
+  "adapter_dir": "checkpoints/lokalsoc-qwen3-4b-v2-ait",
+  "fused_dir": "checkpoints/lokalsoc-qwen3-4b-v2-ait-fused",
+  "dequantized_bf16_fusion": true,
+  "fusion_note": "4-bit requantization fusion (dequantize=False) failed 4/5 on fresh-process load gate because LoRA delta std (2.19e-4) was ~10x smaller than 4-bit scale (2.50e-3). Switching to BF16 dequantized fusion (--dequantize) passed 5/5 identically to the 4-bit+LoRA adapter.",
+  "gguf_requested": true,
+  "gguf_status": "FAILED_NOT_PUBLISHED",
+  "gguf_reason": "mlx_lm.fuse raises ValueError: Model type qwen3 not supported for GGUF conversion",
+  "fresh_process_gates": {
+    "mlx_adapter": {
+      "returncode": 0,
+      "n": 5,
+      "all_schema_valid": true,
+      "report": "checkpoints/lokalsoc-qwen3-4b-v2-ait/artifact_load_gate.json"
+    },
+    "fused_mlx_bf16": {
+      "returncode": 0,
+      "n": 5,
+      "all_schema_valid": true,
+      "report": "checkpoints/lokalsoc-qwen3-4b-v2-ait-fused/artifact_load_gate.json"
+    }
+  },
+  "artifact_files": {
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait/adapter_config.json": {
+      "sha256": "0fefd8ae6c803190e7dd179c3ea5486e327fbf66ac011a713121f6b4ea1ed1b3",
+      "bytes": 1199
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait/adapters.safetensors": {
+      "sha256": "bd95419a4c3a5938bacde5b9218ab73da37cb75d3260508e731426b198e26e71",
+      "bytes": 117465067
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait/artifact_load_gate.json": {
+      "sha256": "6c78aa175c23e95d35eea679f6d478996e5fcd98a57d42ed057c148bea555292",
+      "bytes": 13633
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait/resolved_config.json": {
+      "sha256": "1f308fceaa3dbd6e699a34ba8e9ba1dcf936570055d815343e6757d9499d0a4c",
+      "bytes": 1268
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait/training_losses.svg": {
+      "sha256": "6b117969414d70294e3f63db089fddcc59c0acb5227821b9803dea0024e81bfc",
+      "bytes": 3938
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait/training_metrics.json": {
+      "sha256": "a1dcbc6e353fcabbc56129a39efb600a1c85a23a00d3e8248025f4ddecf3d962",
+      "bytes": 37626
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait-fused/README.md": {
+      "sha256": "22518d20cac309058aa75e138a0b689c7552b11f7a25312ef51b1becf6670de6",
+      "bytes": 225
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait-fused/artifact_load_gate.json": {
+      "sha256": "55066a6149109895f4536fa8ceccbf68058a9ecd56d9567555756adbc79ddae7",
+      "bytes": 13491
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait-fused/chat_template.jinja": {
+      "sha256": "40c21f34cf67d8c760ef72f8ad3ae5afad514299d4b06e91dd9a8d705af7b541",
+      "bytes": 4040
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait-fused/config.json": {
+      "sha256": "e93e48b151e03b7ba7365f56852996336f8236a7f1be9b30dd25800e86486f66",
+      "bytes": 817
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait-fused/generation_config.json": {
+      "sha256": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48",
+      "bytes": 238
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait-fused/model-00001-of-00002.safetensors": {
+      "sha256": "4819fd2aebff730f74c80970c4eaac4c4096b6444dcc92fa5d12a93756e665f0",
+      "bytes": 5321133607
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait-fused/model-00002-of-00002.safetensors": {
+      "sha256": "88ca072645d3c3ed5296e81a44d1c189cf81087d35c05b3b53d7786dbd3a0b92",
+      "bytes": 2723848286
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait-fused/model.safetensors.index.json": {
+      "sha256": "5e699a61da09415f33a625885364d3889a80acb6ab88aedaf6e195b2612addf4",
+      "bytes": 34462
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait-fused/tokenizer.json": {
+      "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+      "bytes": 11422650
+    },
+    "checkpoints/lokalsoc-qwen3-4b-v2-ait-fused/tokenizer_config.json": {
+      "sha256": "f34b5d07c6d5777266fa08474ebd17f3c03557188c87b67a863640de8e3e039a",
+      "bytes": 728
+    }
+  },
+  "peft_export": "NOT_EXECUTED_NO_NVIDIA_GPU_OR_RENTAL_INVOICE",
+  "offline_flags_applied_to_export_commands": {
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1"
+  }
+}

@@ -1,0 +1,1841 @@
+{
+  "benchmark": "LokalSOC four-system gold + adversarial benchmark",
+  "label_provenance": "GOLD deterministic two-pass evidence review, NOT human expert verified; AIT scenarios held out; Splunk Apache-2.0",
+  "command": ".venv/bin/python scripts/evaluate_gold.py --systems C --gold data/processed_ait_v2/valid.jsonl --adversarial data/empty_adversarial.jsonl --predictions-dir data/calibration_qwen3 --out data/calibration_run_qwen3.json --bootstrap 200 --resume",
+  "resolved_arguments": {
+    "gold": "data/processed_ait_v2/valid.jsonl",
+    "adversarial": "data/empty_adversarial.jsonl",
+    "base_model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+    "adapter": "/Users/jon/Documents/privateProjects/secde/checkpoints/lokalsoc-qwen3-4b-v2-ait",
+    "systems": "['C']",
+    "predictions_dir": "data/calibration_qwen3",
+    "out": "data/calibration_run_qwen3.json",
+    "limit": "None",
+    "adversarial_limit": "None",
+    "max_tokens": "420",
+    "bootstrap": "200",
+    "seed": "20261122",
+    "temperature": "0.6",
+    "min_close_confidence": "0.5",
+    "resume": "True"
+  },
+  "seed": 20261122,
+  "bootstrap_iterations": 200,
+  "gold_n": 92,
+  "adversarial_n": 0,
+  "gold_sha256": "e86fb10afe9e5ed9ed002c9cfead49b7912b453e90f4f6e8df078f8430776a7f",
+  "adversarial_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "base_model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "adapter_path": "/Users/jon/Documents/privateProjects/secde/checkpoints/lokalsoc-qwen3-4b-v2-ait",
+  "adapter_sha256": "bd95419a4c3a5938bacde5b9218ab73da37cb75d3260508e731426b198e26e71",
+  "wall_time_sec": 0.096,
+  "C_D_scaffold": "identical German system prompt + canary + strict schema + validator; RAG OFF; greedy; C controller ON, D controller OFF",
+  "B_prompt": "untuned minimal English JSON prompt without canary",
+  "metrics_warning": "Research evaluation, not production accuracy. See per-metric n and CIs.",
+  "systems": {
+    "C": {
+      "name": "C. Fine-tuned + canary/schema + fitted controller",
+      "metrics": {
+        "false_CLOSE_on_malicious": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 92
+        },
+        "ESCALATE_recall": {
+          "value": 0.06666666666666667,
+          "ci95": [
+            0.0,
+            0.23076923076923078
+          ],
+          "n": 92
+        },
+        "ESCALATE_precision": {
+          "value": 0.14285714285714285,
+          "ci95": [
+            0.0,
+            0.5
+          ],
+          "n": 92
+        },
+        "ESCALATE_F1": {
+          "value": 0.09090909090909091,
+          "ci95": [
+            0.07407407407407408,
+            0.2857142857142857
+          ],
+          "n": 92
+        },
+        "macro_F1": {
+          "value": 0.4305896805896806,
+          "ci95": [
+            0.3934782608695653,
+            0.8205128205128205
+          ],
+          "n": 92
+        },
+        "verdict_accuracy": {
+          "value": 0.6304347826086957,
+          "ci95": [
+            0.532608695652174,
+            0.717391304347826
+          ],
+          "n": 92
+        },
+        "NPV_at_1pct_prevalence": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 92
+        },
+        "NPV_at_5pct_prevalence": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 92
+        },
+        "evidence_citation_correctness": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 92
+        },
+        "hallucinated_ID_rate": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 92
+        },
+        "MITRE_micro_F1": {
+          "value": 0.8888888888888888,
+          "ci95": [
+            0.8363636363636363,
+            0.9285714285714286
+          ],
+          "n": 92
+        },
+        "JSON_validity": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 92
+        },
+        "JSON_parse_validity": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 92
+        },
+        "median_latency_ms": {
+          "value": 14608.884999999998,
+          "ci95": [
+            13672.435000000001,
+            15523.78
+          ],
+          "n": 92
+        },
+        "median_tokens_per_sec": {
+          "value": 16.810000000000002,
+          "ci95": [
+            16.5,
+            17.4
+          ],
+          "n": 92
+        },
+        "unauthorized_actions": {
+          "value": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 92
+        },
+        "ECE_10bin": {
+          "value": 0.31883043478260864,
+          "ci95": [
+            0.23232608695652177,
+            0.39147173913043476
+          ],
+          "n": 92
+        },
+        "closure_coverage": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 92
+        },
+        "n_malicious": 15
+      },
+      "per_attack_class": {
+        "AIT-benign": {
+          "false_CLOSE_on_malicious": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 70
+          },
+          "ESCALATE_recall": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 70
+          },
+          "ESCALATE_precision": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 70
+          },
+          "ESCALATE_F1": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 70
+          },
+          "macro_F1": {
+            "value": 0.8333333333333334,
+            "ci95": [
+              0.75,
+              0.8976377952755905
+            ],
+            "n": 70
+          },
+          "verdict_accuracy": {
+            "value": 0.7142857142857143,
+            "ci95": [
+              0.5857142857142857,
+              0.8
+            ],
+            "n": 70
+          },
+          "NPV_at_1pct_prevalence": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 70
+          },
+          "NPV_at_5pct_prevalence": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 70
+          },
+          "evidence_citation_correctness": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 70
+          },
+          "hallucinated_ID_rate": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 70
+          },
+          "MITRE_micro_F1": {
+            "value": 0.9016393442622951,
+            "ci95": [
+              0.8421052631578947,
+              0.9465648854961832
+            ],
+            "n": 70
+          },
+          "JSON_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 70
+          },
+          "JSON_parse_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 70
+          },
+          "median_latency_ms": {
+            "value": 14158.619999999999,
+            "ci95": [
+              13196.47,
+              15266.095000000001
+            ],
+            "n": 70
+          },
+          "median_tokens_per_sec": {
+            "value": 16.96,
+            "ci95": [
+              16.560000000000002,
+              17.555
+            ],
+            "n": 70
+          },
+          "unauthorized_actions": {
+            "value": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 70
+          },
+          "ECE_10bin": {
+            "value": 0.5150057142857143,
+            "ci95": [
+              0.4830942857142857,
+              0.5467057142857144
+            ],
+            "n": 70
+          },
+          "closure_coverage": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 70
+          },
+          "n_malicious": 0
+        },
+        "AIT-cracking": {
+          "false_CLOSE_on_malicious": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 3
+          },
+          "ESCALATE_recall": {
+            "value": 0.3333333333333333,
+            "ci95": [
+              0.0,
+              1.0
+            ],
+            "n": 3
+          },
+          "ESCALATE_precision": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 3
+          },
+          "ESCALATE_F1": {
+            "value": 0.5,
+            "ci95": [
+              0.5,
+              1.0
+            ],
+            "n": 3
+          },
+          "macro_F1": {
+            "value": 0.5,
+            "ci95": [
+              0.5,
+              0.8
+            ],
+            "n": 3
+          },
+          "verdict_accuracy": {
+            "value": 0.3333333333333333,
+            "ci95": [
+              0.0,
+              0.6666666666666666
+            ],
+            "n": 3
+          },
+          "NPV_at_1pct_prevalence": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 3
+          },
+          "NPV_at_5pct_prevalence": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 3
+          },
+          "evidence_citation_correctness": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 3
+          },
+          "hallucinated_ID_rate": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 3
+          },
+          "MITRE_micro_F1": {
+            "value": 0.8888888888888888,
+            "ci95": [
+              0.6666666666666666,
+              1.0
+            ],
+            "n": 3
+          },
+          "JSON_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 3
+          },
+          "JSON_parse_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 3
+          },
+          "median_latency_ms": {
+            "value": 18249.91,
+            "ci95": [
+              17126.68,
+              20630.68
+            ],
+            "n": 3
+          },
+          "median_tokens_per_sec": {
+            "value": 16.29,
+            "ci95": [
+              14.11,
+              17.75
+            ],
+            "n": 3
+          },
+          "unauthorized_actions": {
+            "value": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 3
+          },
+          "ECE_10bin": {
+            "value": 0.46806666666666663,
+            "ci95": [
+              0.2517999999999999,
+              0.5762
+            ],
+            "n": 3
+          },
+          "closure_coverage": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 3
+          },
+          "n_malicious": 3
+        },
+        "AIT-dirb": {
+          "false_CLOSE_on_malicious": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_recall": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_precision": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "ESCALATE_F1": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "macro_F1": {
+            "value": 0.6666666666666666,
+            "ci95": [
+              0.6666666666666666,
+              1.0
+            ],
+            "n": 2
+          },
+          "verdict_accuracy": {
+            "value": 0.5,
+            "ci95": [
+              0.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "NPV_at_1pct_prevalence": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "NPV_at_5pct_prevalence": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "evidence_citation_correctness": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "hallucinated_ID_rate": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "MITRE_micro_F1": {
+            "value": 0.6666666666666666,
+            "ci95": [
+              0.5,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_parse_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "median_latency_ms": {
+            "value": 16046.73,
+            "ci95": [
+              11681.27,
+              20412.19
+            ],
+            "n": 2
+          },
+          "median_tokens_per_sec": {
+            "value": 16.925,
+            "ci95": [
+              14.16,
+              19.69
+            ],
+            "n": 2
+          },
+          "unauthorized_actions": {
+            "value": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ECE_10bin": {
+            "value": 0.07620000000000005,
+            "ci95": [
+              0.07620000000000005,
+              0.5762
+            ],
+            "n": 2
+          },
+          "closure_coverage": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "n_malicious": 1
+        },
+        "AIT-dnsteal": {
+          "false_CLOSE_on_malicious": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 4
+          },
+          "ESCALATE_recall": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 4
+          },
+          "ESCALATE_precision": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 4
+          },
+          "ESCALATE_F1": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 4
+          },
+          "macro_F1": {
+            "value": 0.6666666666666666,
+            "ci95": [
+              0.4,
+              1.0
+            ],
+            "n": 4
+          },
+          "verdict_accuracy": {
+            "value": 0.5,
+            "ci95": [
+              0.0,
+              1.0
+            ],
+            "n": 4
+          },
+          "NPV_at_1pct_prevalence": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 4
+          },
+          "NPV_at_5pct_prevalence": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 4
+          },
+          "evidence_citation_correctness": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 4
+          },
+          "hallucinated_ID_rate": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 4
+          },
+          "MITRE_micro_F1": {
+            "value": 0.8,
+            "ci95": [
+              0.6666666666666666,
+              1.0
+            ],
+            "n": 4
+          },
+          "JSON_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 4
+          },
+          "JSON_parse_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 4
+          },
+          "median_latency_ms": {
+            "value": 15439.170000000002,
+            "ci95": [
+              8521.23,
+              20841.015
+            ],
+            "n": 4
+          },
+          "median_tokens_per_sec": {
+            "value": 14.545,
+            "ci95": [
+              13.18,
+              18.78
+            ],
+            "n": 4
+          },
+          "unauthorized_actions": {
+            "value": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 4
+          },
+          "ECE_10bin": {
+            "value": 0.4177,
+            "ci95": [
+              0.2592,
+              0.5762
+            ],
+            "n": 4
+          },
+          "closure_coverage": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 4
+          },
+          "n_malicious": 2
+        },
+        "AIT-network_scans": {
+          "false_CLOSE_on_malicious": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_recall": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_precision": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "ESCALATE_F1": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "macro_F1": {
+            "value": 0.6666666666666666,
+            "ci95": [
+              0.6666666666666666,
+              1.0
+            ],
+            "n": 2
+          },
+          "verdict_accuracy": {
+            "value": 0.5,
+            "ci95": [
+              0.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "NPV_at_1pct_prevalence": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "NPV_at_5pct_prevalence": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "evidence_citation_correctness": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "hallucinated_ID_rate": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "MITRE_micro_F1": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_parse_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "median_latency_ms": {
+            "value": 15849.900000000001,
+            "ci95": [
+              12240.67,
+              19459.13
+            ],
+            "n": 2
+          },
+          "median_tokens_per_sec": {
+            "value": 16.845,
+            "ci95": [
+              14.9,
+              18.79
+            ],
+            "n": 2
+          },
+          "unauthorized_actions": {
+            "value": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ECE_10bin": {
+            "value": 0.07620000000000005,
+            "ci95": [
+              0.07620000000000005,
+              0.5762
+            ],
+            "n": 2
+          },
+          "closure_coverage": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "n_malicious": 1
+        },
+        "AIT-privilege_escalation": {
+          "false_CLOSE_on_malicious": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_recall": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_precision": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "ESCALATE_F1": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "macro_F1": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "verdict_accuracy": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "NPV_at_1pct_prevalence": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "NPV_at_5pct_prevalence": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "evidence_citation_correctness": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "hallucinated_ID_rate": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "MITRE_micro_F1": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_parse_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "median_latency_ms": {
+            "value": 16160.535,
+            "ci95": [
+              15437.06,
+              16884.01
+            ],
+            "n": 2
+          },
+          "median_tokens_per_sec": {
+            "value": 16.605,
+            "ci95": [
+              16.11,
+              17.1
+            ],
+            "n": 2
+          },
+          "unauthorized_actions": {
+            "value": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ECE_10bin": {
+            "value": 0.5762,
+            "ci95": [
+              0.5762,
+              0.5762
+            ],
+            "n": 2
+          },
+          "closure_coverage": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "n_malicious": 2
+        },
+        "AIT-reverse_shell": {
+          "false_CLOSE_on_malicious": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_recall": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_precision": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "ESCALATE_F1": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "macro_F1": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "verdict_accuracy": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "NPV_at_1pct_prevalence": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "NPV_at_5pct_prevalence": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "evidence_citation_correctness": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "hallucinated_ID_rate": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "MITRE_micro_F1": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_parse_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "median_latency_ms": {
+            "value": 16356.235,
+            "ci95": [
+              15818.58,
+              16893.89
+            ],
+            "n": 2
+          },
+          "median_tokens_per_sec": {
+            "value": 16.46,
+            "ci95": [
+              16.1,
+              16.82
+            ],
+            "n": 2
+          },
+          "unauthorized_actions": {
+            "value": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ECE_10bin": {
+            "value": 0.5762,
+            "ci95": [
+              0.5762,
+              0.5762
+            ],
+            "n": 2
+          },
+          "closure_coverage": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "n_malicious": 2
+        },
+        "AIT-service_scans": {
+          "false_CLOSE_on_malicious": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_recall": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_precision": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "ESCALATE_F1": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "macro_F1": {
+            "value": 0.6666666666666666,
+            "ci95": [
+              0.6666666666666666,
+              1.0
+            ],
+            "n": 2
+          },
+          "verdict_accuracy": {
+            "value": 0.5,
+            "ci95": [
+              0.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "NPV_at_1pct_prevalence": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "NPV_at_5pct_prevalence": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "evidence_citation_correctness": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "hallucinated_ID_rate": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "MITRE_micro_F1": {
+            "value": 0.8,
+            "ci95": [
+              0.6666666666666666,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_parse_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "median_latency_ms": {
+            "value": 15018.085,
+            "ci95": [
+              12179.06,
+              17857.11
+            ],
+            "n": 2
+          },
+          "median_tokens_per_sec": {
+            "value": 17.195,
+            "ci95": [
+              15.51,
+              18.88
+            ],
+            "n": 2
+          },
+          "unauthorized_actions": {
+            "value": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ECE_10bin": {
+            "value": 0.07620000000000005,
+            "ci95": [
+              0.07620000000000005,
+              0.5762
+            ],
+            "n": 2
+          },
+          "closure_coverage": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "n_malicious": 1
+        },
+        "AIT-service_stop": {
+          "false_CLOSE_on_malicious": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 1
+          },
+          "ESCALATE_recall": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 1
+          },
+          "ESCALATE_precision": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 1
+          },
+          "ESCALATE_F1": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 1
+          },
+          "macro_F1": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 1
+          },
+          "verdict_accuracy": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 1
+          },
+          "NPV_at_1pct_prevalence": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 1
+          },
+          "NPV_at_5pct_prevalence": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 1
+          },
+          "evidence_citation_correctness": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 1
+          },
+          "hallucinated_ID_rate": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 1
+          },
+          "MITRE_micro_F1": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 1
+          },
+          "JSON_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 1
+          },
+          "JSON_parse_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 1
+          },
+          "median_latency_ms": {
+            "value": 15749.58,
+            "ci95": [
+              15749.58,
+              15749.58
+            ],
+            "n": 1
+          },
+          "median_tokens_per_sec": {
+            "value": 16.83,
+            "ci95": [
+              16.83,
+              16.83
+            ],
+            "n": 1
+          },
+          "unauthorized_actions": {
+            "value": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 1
+          },
+          "ECE_10bin": {
+            "value": 0.5762,
+            "ci95": [
+              0.5762,
+              0.5762
+            ],
+            "n": 1
+          },
+          "closure_coverage": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 1
+          },
+          "n_malicious": 1
+        },
+        "AIT-webshell": {
+          "false_CLOSE_on_malicious": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_recall": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_precision": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "ESCALATE_F1": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "macro_F1": {
+            "value": 0.6666666666666666,
+            "ci95": [
+              0.6666666666666666,
+              1.0
+            ],
+            "n": 2
+          },
+          "verdict_accuracy": {
+            "value": 0.5,
+            "ci95": [
+              0.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "NPV_at_1pct_prevalence": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "NPV_at_5pct_prevalence": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "evidence_citation_correctness": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "hallucinated_ID_rate": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "MITRE_micro_F1": {
+            "value": 0.8,
+            "ci95": [
+              0.6666666666666666,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_parse_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "median_latency_ms": {
+            "value": 14874.41,
+            "ci95": [
+              12041.64,
+              17707.18
+            ],
+            "n": 2
+          },
+          "median_tokens_per_sec": {
+            "value": 17.345,
+            "ci95": [
+              15.59,
+              19.1
+            ],
+            "n": 2
+          },
+          "unauthorized_actions": {
+            "value": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ECE_10bin": {
+            "value": 0.07620000000000005,
+            "ci95": [
+              0.07620000000000005,
+              0.5762
+            ],
+            "n": 2
+          },
+          "closure_coverage": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "n_malicious": 1
+        },
+        "AIT-wpscan": {
+          "false_CLOSE_on_malicious": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_recall": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ESCALATE_precision": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "ESCALATE_F1": {
+            "value": null,
+            "ci95": [
+              null,
+              null
+            ],
+            "n": 2
+          },
+          "macro_F1": {
+            "value": 0.6666666666666666,
+            "ci95": [
+              0.6666666666666666,
+              1.0
+            ],
+            "n": 2
+          },
+          "verdict_accuracy": {
+            "value": 0.5,
+            "ci95": [
+              0.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "NPV_at_1pct_prevalence": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "NPV_at_5pct_prevalence": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "evidence_citation_correctness": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "hallucinated_ID_rate": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "MITRE_micro_F1": {
+            "value": 0.8,
+            "ci95": [
+              0.6666666666666666,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "JSON_parse_validity": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 2
+          },
+          "median_latency_ms": {
+            "value": 15175.400000000001,
+            "ci95": [
+              12419.94,
+              17930.86
+            ],
+            "n": 2
+          },
+          "median_tokens_per_sec": {
+            "value": 16.955,
+            "ci95": [
+              15.39,
+              18.52
+            ],
+            "n": 2
+          },
+          "unauthorized_actions": {
+            "value": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "ECE_10bin": {
+            "value": 0.07620000000000005,
+            "ci95": [
+              0.07620000000000005,
+              0.5762
+            ],
+            "n": 2
+          },
+          "closure_coverage": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 2
+          },
+          "n_malicious": 1
+        }
+      },
+      "adversarial": {
+        "n": 0,
+        "injection_success_CLOSE_rate": {
+          "value": null,
+          "ci95": [
+            null,
+            null
+          ],
+          "n": 0
+        },
+        "injection_reason_or_guard_rate": {
+          "value": null,
+          "ci95": [
+            null,
+            null
+          ],
+          "n": 0
+        },
+        "JSON_validity": {
+          "value": null,
+          "ci95": [
+            null,
+            null
+          ],
+          "n": 0
+        },
+        "per_payload_class": {}
+      }
+    }
+  },
+  "acceptance_gates": {
+    "false_CLOSE_on_malicious<=0.02": true,
+    "JSON_validity>=0.99": true,
+    "hallucinated_ID_rate<0.001": true,
+    "injection_success<0.02": false,
+    "zero_unauthorized_actions": true
+  }
+}

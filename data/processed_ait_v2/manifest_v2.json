@@ -1,0 +1,94 @@
+{
+  "dataset": "AIT-ADS (real Wazuh alerts, silver window labels)",
+  "license": "CC-BY-4.0",
+  "seed": 42,
+  "splits": {
+    "train": {
+      "count": 190,
+      "scenarios": [
+        "fox",
+        "harrison",
+        "santos",
+        "shaw"
+      ],
+      "categories": {
+        "INCOMPLETE_INVESTIGATE": 124,
+        "MALICIOUS_ESCALATE": 27,
+        "BENIGN_CLOSE": 39
+      },
+      "verdicts": {
+        "INVESTIGATE": 124,
+        "ESCALATE": 27,
+        "CLOSE": 39
+      },
+      "sha256": "8526c3ecb8879f070e6ad0d6fd0aa62a3dbfe51cadb8ec1adcf57e89fd1a6ab8"
+    },
+    "valid": {
+      "count": 92,
+      "scenarios": [
+        "wardbeck",
+        "wilson"
+      ],
+      "categories": {
+        "INCOMPLETE_INVESTIGATE": 63,
+        "MALICIOUS_ESCALATE": 15,
+        "BENIGN_CLOSE": 14
+      },
+      "verdicts": {
+        "INVESTIGATE": 63,
+        "ESCALATE": 15,
+        "CLOSE": 14
+      },
+      "sha256": "e86fb10afe9e5ed9ed002c9cfead49b7912b453e90f4f6e8df078f8430776a7f"
+    },
+    "test_heldout": {
+      "count": 89,
+      "scenarios": [
+        "russellmitchell",
+        "wheeler"
+      ],
+      "categories": {
+        "INCOMPLETE_INVESTIGATE": 58,
+        "BENIGN_CLOSE": 17,
+        "MALICIOUS_ESCALATE": 14
+      },
+      "verdicts": {
+        "INVESTIGATE": 58,
+        "CLOSE": 17,
+        "ESCALATE": 14
+      },
+      "sha256": "b5807a9b4046bae972054ec30ce2c25fcd64f2f5f53c0621d03f0a8b1a79e8ca"
+    }
+  },
+  "label_contract": "RULE_VALIDATED_LAB silver labels from attack time windows + severity; NOT expert verdicts.",
+  "train_rebalance": {
+    "method": "seeded inverse-frequency oversampling with replacement; every source example retained once",
+    "seed": 42,
+    "source_sft_dir": "data/mlx_sft_v2",
+    "balanced_sft_dir": "data/mlx_sft_v2_balanced",
+    "source_unique_examples": 190,
+    "source_verdicts": {
+      "CLOSE": 39,
+      "ESCALATE": 27,
+      "INVESTIGATE": 124
+    },
+    "target_examples_per_verdict": 124,
+    "added_duplicate_examples": {
+      "CLOSE": 85,
+      "ESCALATE": 97,
+      "INVESTIGATE": 0
+    },
+    "effective_examples": 372,
+    "effective_verdicts": {
+      "CLOSE": 124,
+      "ESCALATE": 124,
+      "INVESTIGATE": 124
+    },
+    "train_sha256": "95b067f10be4db5d27a37a3d1cf46560496ba886a8c9d0519648b9c1913e9a77",
+    "evaluation_files_copied_byte_for_byte": {
+      "valid.jsonl": "2a93ecc8a475267d08040611d85fc190bee24ae71871e33993e9129eff73c760",
+      "test.jsonl": "a56eeb817c04fc357415296ceaf38cf746aa8d204c9ae2668d8b280de20426ae"
+    },
+    "label_provenance": "RULE_VALIDATED_LAB silver; balancing does not create gold labels"
+  }
+}

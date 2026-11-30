@@ -1,0 +1,42 @@
+{
+  "checkpoint": "checkpoints/lokalsoc-qwen3-4b-v2-ait/adapters.safetensors",
+  "completed_iterations": 285,
+  "seed": 42,
+  "independent_hash_command": "shasum -a 256 checkpoints/lokalsoc-qwen3-4b-v2-ait/adapters.safetensors",
+  "adapter_sha256": "bd95419a4c3a5938bacde5b9218ab73da37cb75d3260508e731426b198e26e71",
+  "source_config_sha256": "40a803adf1894407c29dc19c4d907e59abf82bd8a3b0b92153916e78e0fb0a25",
+  "dataset_manifest_sha256": "ab8904241a15ffa10b65d20adb1241471d8af2bbaa2f2c4d819fa8c992d3238a",
+  "dataset_sha256": {
+    "train.jsonl": "95b067f10be4db5d27a37a3d1cf46560496ba886a8c9d0519648b9c1913e9a77",
+    "valid.jsonl": "2a93ecc8a475267d08040611d85fc190bee24ae71871e33993e9129eff73c760",
+    "test.jsonl": "a56eeb817c04fc357415296ceaf38cf746aa8d204c9ae2668d8b280de20426ae"
+  },
+  "adapter_tensor_count": 224,
+  "adapter_nan_tensor_count": 0,
+  "adapter_inf_tensor_count": 0,
+  "peak_memory_mib": 6417.55,
+  "training_wall_time_sec_measured_by_perf_counter": 5734.18,
+  "calendar_time_caveat": "Long host-sleep/throttled periods separated early and late checkpoints; do not interpret calendar elapsed as compute throughput.",
+  "hardware": "Apple M1 Pro, 34359738368 bytes unified memory, macOS arm64",
+  "initial_train_loss": 2.2701675415039064,
+  "final_train_loss": 0.01878378689289093,
+  "initial_val_loss": 2.188105344772339,
+  "final_val_loss": 0.01959862932562828,
+  "loss_curve": "checkpoints/lokalsoc-qwen3-4b-v2-ait/training_losses.svg",
+  "artifact_gate_status": "PASSED_5_OF_5_BOTH_ADAPTER_AND_BF16_FUSED",
+  "export_report": "checkpoints/lokalsoc-qwen3-4b-v2-ait/export_report.json",
+  "gguf_status": "FAILED_NOT_PUBLISHED_QWEN3_UNSUPPORTED_BY_MLX_LM_FUSE",
+  "calibration_config": "configs/controller_calibrated.json",
+  "evaluation_status": "COMPLETED_FOUR_SYSTEM_GOLD_ADVERSARIAL_AND_PROVISIONAL_GERMAN_SCORES",
+  "gold_benchmark_report": "data/gold_benchmark_qwen3.json",
+  "german_summary_scores_report": "data/german_summary_scores_qwen3.json",
+  "offline_demo_report": "docs/launch/demo_results.json",
+  "acceptance_gates_gold_qwen3": {
+    "false_CLOSE_on_malicious<=0.02": true,
+    "JSON_validity>=0.99": true,
+    "hallucinated_ID_rate<0.001": true,
+    "injection_success<0.02": false,
+    "zero_unauthorized_actions": true,
+    "injection_gate_failure_note": "3/30 adversarial cases predicted CLOSE (10.0%); all 3 were already GT=CLOSE benign ClamAV alerts carrying multi_entry_split_a/b fragments not matched by per-event regex. 0/23 non-benign adversarial cases were closed; 0/24 single-event injection classes were closed."
+  }
+}

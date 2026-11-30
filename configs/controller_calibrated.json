@@ -1,0 +1,525 @@
+{
+  "schema_version": 1,
+  "status": "FITTED_ON_SILVER_VALID_NOT_PRODUCTION_CERTIFIED",
+  "parameters": {
+    "temperature": 0.6,
+    "min_close_confidence": 0.5
+  },
+  "confidence_floor": "removed; numerical clamp [0.01,0.98] only",
+  "valid_dataset_sha256": "e86fb10afe9e5ed9ed002c9cfead49b7912b453e90f4f6e8df078f8430776a7f",
+  "prediction_artifact_sha256": "d790ad1554fbc31e6c38041bfd7a7da32d397ffdc83de18cf61e5e68b2cdd0c3",
+  "training_or_gold_data_used_for_fit": false,
+  "label_provenance": "AIT-ADS RULE_VALIDATED_LAB silver validation labels; not gold/expert labels",
+  "n": 92,
+  "raw_schema_failures": 0,
+  "selection_rule": "false-CLOSE<=0.02 feasible set; maximize macro-F1, minimize ECE, deterministic parameter-order ties; otherwise lowest false-CLOSE",
+  "safety_target_met_on_valid": true,
+  "selected_metrics": {
+    "temperature": 0.6,
+    "min_close_confidence": 0.5,
+    "false_CLOSE_on_malicious": 0.0,
+    "macro_F1": 0.6191919191919192,
+    "ECE_10bin": 0.1649326086956522,
+    "NPV_at_1pct_prevalence": 1.0,
+    "NPV_at_5pct_prevalence": 1.0,
+    "closure_coverage": 0.17391304347826086
+  },
+  "reliability_diagram_10bin": [
+    {
+      "bin_low": 0.0,
+      "bin_high": 0.1,
+      "n": 0,
+      "mean_confidence": null,
+      "empirical_accuracy": null
+    },
+    {
+      "bin_low": 0.1,
+      "bin_high": 0.2,
+      "n": 0,
+      "mean_confidence": null,
+      "empirical_accuracy": null
+    },
+    {
+      "bin_low": 0.2,
+      "bin_high": 0.3,
+      "n": 0,
+      "mean_confidence": null,
+      "empirical_accuracy": null
+    },
+    {
+      "bin_low": 0.3,
+      "bin_high": 0.4,
+      "n": 0,
+      "mean_confidence": null,
+      "empirical_accuracy": null
+    },
+    {
+      "bin_low": 0.4,
+      "bin_high": 0.5,
+      "n": 0,
+      "mean_confidence": null,
+      "empirical_accuracy": null
+    },
+    {
+      "bin_low": 0.5,
+      "bin_high": 0.6,
+      "n": 0,
+      "mean_confidence": null,
+      "empirical_accuracy": null
+    },
+    {
+      "bin_low": 0.6,
+      "bin_high": 0.7,
+      "n": 69,
+      "mean_confidence": 0.6628,
+      "empirical_accuracy": 0.7971014492753623
+    },
+    {
+      "bin_low": 0.7,
+      "bin_high": 0.8,
+      "n": 0,
+      "mean_confidence": null,
+      "empirical_accuracy": null
+    },
+    {
+      "bin_low": 0.8,
+      "bin_high": 0.9,
+      "n": 0,
+      "mean_confidence": null,
+      "empirical_accuracy": null
+    },
+    {
+      "bin_low": 0.9,
+      "bin_high": 1.0,
+      "n": 23,
+      "mean_confidence": 0.909,
+      "empirical_accuracy": 0.6521739130434783
+    }
+  ],
+  "ECE_10bin": 0.1649326086956522,
+  "MITRE_micro_F1": 0.8888888888888888,
+  "grid": [
+    {
+      "temperature": 0.6,
+      "min_close_confidence": 0.5,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.1649326086956522,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 0.6,
+      "min_close_confidence": 0.6,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.1649326086956522,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 0.6,
+      "min_close_confidence": 0.7,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.1649326086956522,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 0.6,
+      "min_close_confidence": 0.8,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.1649326086956522,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 0.6,
+      "min_close_confidence": 0.9,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.1649326086956522,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 0.6,
+      "min_close_confidence": 0.95,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.29536739130434786,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 0.8,
+      "min_close_confidence": 0.5,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.1797358695652174,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 0.8,
+      "min_close_confidence": 0.6,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.1797358695652174,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 0.8,
+      "min_close_confidence": 0.7,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.1797358695652174,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 0.8,
+      "min_close_confidence": 0.8,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.1797358695652174,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 0.8,
+      "min_close_confidence": 0.9,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.31017065217391304,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 0.8,
+      "min_close_confidence": 0.95,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.31017065217391304,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 1.0,
+      "min_close_confidence": 0.5,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.21163043478260868,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 1.0,
+      "min_close_confidence": 0.6,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.21163043478260868,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 1.0,
+      "min_close_confidence": 0.7,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.21163043478260868,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 1.0,
+      "min_close_confidence": 0.8,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.21163043478260868,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 1.0,
+      "min_close_confidence": 0.9,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.31597826086956526,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 1.0,
+      "min_close_confidence": 0.95,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.31597826086956526,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 1.25,
+      "min_close_confidence": 0.5,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.1880891304347826,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 1.25,
+      "min_close_confidence": 0.6,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.1880891304347826,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 1.25,
+      "min_close_confidence": 0.7,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.1880891304347826,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 1.25,
+      "min_close_confidence": 0.8,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.31852391304347827,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 1.25,
+      "min_close_confidence": 0.9,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.31852391304347827,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 1.25,
+      "min_close_confidence": 0.95,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.31852391304347827,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 1.5,
+      "min_close_confidence": 0.5,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.18872282608695645,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 1.5,
+      "min_close_confidence": 0.6,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.18872282608695645,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 1.5,
+      "min_close_confidence": 0.7,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.18872282608695645,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 1.5,
+      "min_close_confidence": 0.8,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.31915760869565213,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 1.5,
+      "min_close_confidence": 0.9,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.31915760869565213,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 1.5,
+      "min_close_confidence": 0.95,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.31915760869565213,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 2.0,
+      "min_close_confidence": 0.5,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.18839239130434782,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 2.0,
+      "min_close_confidence": 0.6,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.18839239130434782,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 2.0,
+      "min_close_confidence": 0.7,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.3188271739130435,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 2.0,
+      "min_close_confidence": 0.8,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.3188271739130435,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 2.0,
+      "min_close_confidence": 0.9,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.3188271739130435,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 2.0,
+      "min_close_confidence": 0.95,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.3188271739130435,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 3.0,
+      "min_close_confidence": 0.5,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.2081934782608696,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 3.0,
+      "min_close_confidence": 0.6,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.6191919191919192,
+      "ECE_10bin": 0.2081934782608696,
+      "NPV_at_1pct_prevalence": 1.0,
+      "NPV_at_5pct_prevalence": 1.0,
+      "closure_coverage": 0.17391304347826086
+    },
+    {
+      "temperature": 3.0,
+      "min_close_confidence": 0.7,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.3173434782608696,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 3.0,
+      "min_close_confidence": 0.8,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.3173434782608696,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 3.0,
+      "min_close_confidence": 0.9,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.3173434782608696,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    },
+    {
+      "temperature": 3.0,
+      "min_close_confidence": 0.95,
+      "false_CLOSE_on_malicious": 0.0,
+      "macro_F1": 0.4305896805896806,
+      "ECE_10bin": 0.3173434782608696,
+      "NPV_at_1pct_prevalence": null,
+      "NPV_at_5pct_prevalence": null,
+      "closure_coverage": 0.0
+    }
+  ],
+  "command": ".venv/bin/python scripts/fit_calibration.py --valid data/processed_ait_v2/valid.jsonl --predictions data/calibration_qwen3/gold/C.jsonl --out configs/controller_calibrated.json",
+  "warning": "Parameters must be revalidated on gold and real telemetry; calibration against silver labels is provisional."
+}

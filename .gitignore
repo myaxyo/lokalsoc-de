@@ -1,10 +1,15 @@
 .venv/
+.venv-*/
+.uv-cache/
 __pycache__/
 .pytest_cache/
 *.pyc
 checkpoints/**/*.safetensors
+checkpoints/*-fused/tokenizer.json
 data/audit_trail.db
 data/raw/
 data/external/
+data/interim/
+data/empty_adversarial.jsonl
 node_modules/
 .DS_Store

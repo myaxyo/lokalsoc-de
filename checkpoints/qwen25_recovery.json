@@ -1,0 +1,27 @@
+{
+  "event": "Qwen2.5 v2 training stalled in MLX/Metal; terminated and cleanly restarted",
+  "stalled_process_pid": 12268,
+  "observed_calendar_stall": "No iteration-75 checkpoint for approximately 11 hours; log stopped at iteration 70",
+  "diagnostic": "macOS sample showed mlx::core::eval wait with Metal allocator/GPU residency activity; not classified as a data/NaN failure",
+  "stack_sample": "checkpoints/qwen25_stall_sample.txt",
+  "stack_sample_sha256": "37cd220d53a935e06b282e50dd650321a63984847f99bb8c0f8ad22b3f31cd9b",
+  "stalled_log": "checkpoints/qwen25_stalled_training.log",
+  "stalled_log_sha256": "1bdfcf661e84f2a2831a4e4e6082e2ab5f52e3201dad05b22fb09748275f2796",
+  "preserved_checkpoint": "checkpoints/lokalsoc-de-7b-v2-stalled-20261123/0000050_adapters.safetensors",
+  "preserved_checkpoint_sha256": "7a064fa447a28cd9441ae5b78b5ed1db29567d14bdee8c2bc1da7ce341b179c2",
+  "termination": "SIGTERM followed by verified process exit; original shell returned exit code 143",
+  "recovery": "fresh process from iteration 0; no optimizer-state equivalence claim; identical resolved full config and data hashes",
+  "retry_log": "checkpoints/qwen25_v2_full_training_retry.log",
+  "watchdog": "scripts/train_with_watchdog.py --idle-seconds 1800",
+  "checkpoint_status": "iteration-50 artifact is diagnostic only; not a completed or release checkpoint",
+  "retry_numerical_failure": {
+    "observed": "val_loss=NaN at iteration 100; non-finite-loss abort returned exit code 1",
+    "log": "checkpoints/qwen25_nan_training.log",
+    "log_sha256": "d7f80c72e3424f68e48d5f1002fffe14d793cc9f2910c14be9d353202c1f2996",
+    "finite_saved_checkpoint": "checkpoints/lokalsoc-de-7b-v2-nan-20261123/0000075_adapters.safetensors",
+    "finite_saved_checkpoint_sha256": "46029b91e9b88671e8b70c70653998f4e22d4342d41942c77ce647fa7d4a19ab",
+    "saved_tensor_verification": "224 tensors each at iters 25/50/75; 0 NaN, 0 Inf; max abs 0.01994 at iter 75",
+    "stability_retry_config": "configs/qlora_mlx_v2_ait_qwen25_stable.yaml",
+    "changes": "peak LR 2e-5 -> 5e-6; warmup 20 -> 50; same 285 iters, seed, data"
+  }
+}

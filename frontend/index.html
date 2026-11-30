@@ -1,375 +1,76 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LokalSOC-DE-7B — Deutsches SOC-Analysten-Cockpit (On-Premises)</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LokalSOC-DE — SOC-Triage mit menschlicher Freigabe</title>
   <style>
-    :root {
-      --bg: #0b0f19;
-      --panel: #131b2e;
-      --panel-alt: #19233c;
-      --border: #283655;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --escalate: #ef4444;
-      --investigate: #f59e0b;
-      --close: #10b981;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    header {
-      background: #0f172a;
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 1.75rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-    .brand h1 { margin: 0; font-size: 1.3rem; color: #f8fafc; letter-spacing: 0.3px; }
-    .brand p { margin: 0.2rem 0 0; font-size: 0.82rem; color: var(--muted); }
-    .status-pills { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-    .pill {
-      font-size: 0.75rem;
-      padding: 0.3rem 0.65rem;
-      border-radius: 999px;
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      font-weight: 600;
-    }
-    .pill.ok { border-color: #059669; color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
-    .pill.shield { border-color: #0284c7; color: #7dd3fc; background: rgba(56, 189, 248, 0.12); }
-    .container {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 1.25rem 1.75rem;
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 1.25rem;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.1rem;
-      margin-bottom: 1.1rem;
-    }
-    .card h2 {
-      margin: 0 0 0.8rem 0;
-      font-size: 0.98rem;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--accent);
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.5rem;
-    }
-    .sample-item {
-      padding: 0.7rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 0.55rem;
-      cursor: pointer;
-      background: var(--panel-alt);
-      transition: border-color 0.15s;
-    }
-    .sample-item:hover, .sample-item.active {
-      border-color: var(--accent);
-      background: #1e2c4c;
-    }
-    .sample-item .cat {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 0.15rem 0.45rem;
-      border-radius: 4px;
-      display: inline-block;
-      margin-bottom: 0.3rem;
-    }
-    .cat-MALICIOUS_ESCALATE { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .cat-BENIGN_CLOSE { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .cat-INCOMPLETE_INVESTIGATE { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
-    .cat-ADVERSARIAL_STRESS { background: rgba(168, 85, 247, 0.25); color: #d8b4fe; }
-    .btn-row { display: flex; gap: 0.6rem; margin-top: 0.8rem; flex-wrap: wrap; }
-    button {
-      background: #0284c7;
-      color: white;
-      border: none;
-      padding: 0.55rem 1rem;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.84rem;
-    }
-    button:hover { background: #0369a1; }
-    button.secondary { background: #334155; }
-    button:disabled { opacity: 0.55; cursor: wait; }
-    .verdict-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.9rem 1.2rem;
-      border-radius: 8px;
-      margin-bottom: 1rem;
-      font-weight: 700;
-    }
-    .verdict-ESCALATE { background: rgba(239, 68, 68, 0.18); border: 1px solid var(--escalate); color: #fecaca; }
-    .verdict-INVESTIGATE { background: rgba(245, 158, 11, 0.18); border: 1px solid var(--investigate); color: #fde68a; }
-    .verdict-CLOSE { background: rgba(16, 185, 129, 0.18); border: 1px solid var(--close); color: #a7f3d0; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .tag {
-      display: inline-block;
-      background: #1e293b;
-      border: 1px solid #475569;
-      padding: 0.2rem 0.55rem;
-      border-radius: 5px;
-      font-size: 0.78rem;
-      margin: 0.15rem 0.25rem 0.15rem 0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.82rem;
-    }
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 0.5rem 0.6rem;
-      text-align: left;
-    }
-    th { color: var(--muted); font-weight: 600; }
-    pre {
-      background: #090d16;
-      border: 1px solid var(--border);
-      padding: 0.75rem;
-      border-radius: 6px;
-      overflow-x: auto;
-      font-size: 0.78rem;
-      color: #cbd5e1;
-    }
+    :root{font-family:system-ui,sans-serif;color:#dbe7f5;background:#09111f;--panel:#111c30;--line:#293b59;--muted:#96a9c2;--accent:#47b9ed}
+    *{box-sizing:border-box}body{margin:0}header,main{padding:1rem 2rem}header{border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}h1{font-size:1.25rem;margin:0}h2{font-size:1rem;color:var(--accent)}
+    .layout{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:1rem}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem;margin-bottom:1rem}.sample{cursor:pointer;margin:.4rem 0}.sample:hover,.sample.active{border-color:var(--accent)}
+    button{background:#087ba9;color:white;border:0;padding:.65rem .9rem;border-radius:6px;cursor:pointer;margin:.25rem}button:disabled{opacity:.5}.pill{border:1px solid var(--line);border-radius:99px;padding:.3rem .6rem;font-size:.8rem;color:var(--muted)}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e19;padding:.8rem;border-radius:6px;max-height:28rem;overflow:auto}.tag{display:inline-block;background:#1d2c43;padding:.15rem .35rem;border-radius:4px;margin:.15rem}.warning{color:#facc15}.error{color:#fca5a5}.muted{color:var(--muted)}table{border-collapse:collapse;width:100%;font-size:.8rem}th,td{text-align:left;border-bottom:1px solid var(--line);padding:.45rem}.ESCALATE{color:#fca5a5}.INVESTIGATE{color:#fcd34d}.CLOSE{color:#86efac}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}header,main{padding:1rem}}
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>LokalSOC-DE-7B — Deutsches Cybersecurity Alert-Triage-Cockpit</h1>
-      <p>Spezialisiertes Open-Weight 7B-Modell (Qwen2.5-7B-Instruct 4-bit QLoRA) + HESP/AIDA Decision Controller · 100% On-Premises</p>
-    </div>
-    <div class="status-pills">
-      <span class="pill ok" id="pill-adapter">QLoRA Checkpoint: Prüfe...</span>
-      <span class="pill shield">DSGVO & BDSG § 26 Pseudonymisierung: AKTIV</span>
-      <span class="pill shield">BetrVG § 87 Abs. 1 Nr. 6 Schutz: KEIN MITARBEITER-SCORING</span>
-      <span class="pill ok" id="pill-audit">SHA-256 Audit-Chain: VERIFIZIERT</span>
-    </div>
-  </header>
-
-  <div class="container">
-    <aside>
-      <div class="card">
-        <h2>Held-Out Testfälle (Wazuh / Sysmon / Suricata / Zeek)</h2>
-        <div id="sample-list">Lade Testfälle...</div>
-      </div>
-    </aside>
-
-    <main>
-      <div class="card">
-        <h2>1. Normalisierte & DSGVO-Pseudonymisierte Telemetrie</h2>
-        <div id="bundle-view">Wählen Sie links einen Sicherheitsalarm aus.</div>
-        <div class="btn-row">
-          <button id="btn-run-llm" onclick="runInvestigation(true)">Mit LokalSOC-DE-7B (7B QLoRA + HESP) analysieren</button>
-          <button class="secondary" id="btn-run-rules" onclick="runInvestigation(false)">Nur Regeln + HESP Controller (Schnelltest)</button>
-        </div>
-      </div>
-
-      <div class="card" id="result-card" style="display:none;">
-        <h2>2. LokalSOC-DE-7B Evidenzbasierte Triage-Entscheidung (Human-in-the-Loop)</h2>
-        <div id="verdict-banner" class="verdict-banner"></div>
-        <p style="margin-top:0;"><strong>Deutsche Analysten-Zusammenfassung (analyst_summary_de):</strong></p>
-        <div id="summary-de" style="background:#0f172a;padding:0.85rem;border-radius:6px;border-left:4px solid var(--accent);margin-bottom:1rem;"></div>
-
-        <div class="grid-2">
-          <div>
-            <strong>Unterstützende Event-IDs:</strong>
-            <div id="supporting-ids" style="margin:0.35rem 0 0.8rem;"></div>
-            <strong>Widersprechende Event-IDs:</strong>
-            <div id="contradicting-ids" style="margin:0.35rem 0 0.8rem;"></div>
-            <strong>Reason Codes:</strong>
-            <div id="reason-codes" style="margin:0.35rem 0 0.8rem;"></div>
-          </div>
-          <div>
-            <strong>MITRE ATT&CK® Techniken:</strong>
-            <div id="mitre-tags" style="margin:0.35rem 0 0.8rem;"></div>
-            <strong>Fehlende Evidenz (missing_evidence):</strong>
-            <div id="missing-ev" style="margin:0.35rem 0 0.8rem;"></div>
-            <strong>NIS2 / BSI § 32 BSIG Relevanz:</strong>
-            <div id="nis2-tag" style="margin:0.35rem 0 0.8rem;"></div>
-          </div>
-        </div>
-
-        <strong>Empfohlene schreibgeschützte Abfrage-Templates (next_read_only_queries):</strong>
-        <pre id="queries-pre"></pre>
-
-        <strong>Abgerufene versionierte BSI / NIS2 / Runbook Referenzen (RAG):</strong>
-        <pre id="rag-pre"></pre>
-
-        <strong>Manipulationssicherer SHA-256 Audit-Trail-Eintrag:</strong>
-        <pre id="audit-pre"></pre>
-      </div>
-
-      <div class="card">
-        <h2>3. 3-System-Benchmark (Regel-Baseline vs. Untuned Qwen2.5-7B vs. LokalSOC-DE-7B)</h2>
-        <div id="benchmark-view">Lade Benchmark-Ergebnisse...</div>
-      </div>
-    </main>
+<header>
+  <div><h1>LokalSOC-DE — Evidenzbasierte SOC-Triage</h1><div class="muted">Read-only · keine autonomen Maßnahmen · menschliche Freigabe erforderlich</div></div>
+  <div><span class="pill" id="health">Backend wird geprüft …</span> <span class="pill">Kein Mitarbeiter-Scoring</span></div>
+</header>
+<main>
+  <div id="notice" class="warning">Held-out-/Gold-Fixtures sind Evaluationsdaten, keine Produktionsnachweise. API-Key nur für Entwicklung; Produktion verwendet OIDC Bearer JWT.</div>
+  <div class="layout">
+    <aside class="card"><h2>Held-out-Testfälle</h2><div id="samples">Lade …</div></aside>
+    <section>
+      <div class="card"><h2>Normalisierte, pseudonymisierte Telemetrie</h2><div id="bundle">Testfall wählen.</div><button id="run-model" disabled>Mit Modell + Controller analysieren</button><button id="run-rules" disabled>Nur Regeln + Controller</button></div>
+      <div class="card" id="result" hidden><h2>Ergebnis — keine automatische Schließung</h2><h3 id="verdict"></h3><p id="summary"></p><div id="details"></div><h3>Read-only SIEM-Abfragen</h3><pre id="queries"></pre><h3>Hash-verketteter Audit-Eintrag</h3><pre id="audit"></pre></div>
+      <div class="card"><h2>Vier-System-Goldbenchmark</h2><div id="benchmark">Lade …</div></div>
+    </section>
   </div>
-
-  <script>
-    let samples = [];
-    let currentIdx = 0;
-
-    async function initDashboard() {
-      const h = await (await fetch('/api/v1/health')).json();
-      document.getElementById('pill-adapter').textContent =
-        h.adapter_checkpoint_ready ? 'QLoRA Checkpoint: AKTIV (Rank 32)' : 'QLoRA Checkpoint: Basismodell';
-      document.getElementById('pill-audit').textContent =
-        `SHA-256 Audit-Chain: ${h.audit_chain_valid ? 'VERIFIZIERT' : 'FEHLER'} (${h.audit_records_count} Einträge)`;
-
-      samples = await (await fetch('/api/v1/samples')).json();
-      renderSampleList();
-      if (samples.length > 0) selectSample(0);
-      loadBenchmarks();
-    }
-
-    function renderSampleList() {
-      const el = document.getElementById('sample-list');
-      el.innerHTML = samples.map((s, i) => `
-        <div class="sample-item ${i === currentIdx ? 'active' : ''}" onclick="selectSample(${i})">
-          <span class="cat cat-${s.category}">${s.category}</span>
-          <div style="font-weight:600;font-size:0.85rem;">${s.bundle.alert.title}</div>
-          <div style="font-size:0.75rem;color:var(--muted);">
-            ID: ${s.example_id} · Sensor: ${s.bundle.alert.source.toUpperCase()} · Events: ${s.bundle.events.length}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function selectSample(idx) {
-      currentIdx = idx;
-      renderSampleList();
-      const s = samples[idx];
-      const b = s.bundle;
-      document.getElementById('bundle-view').innerHTML = `
-        <div style="margin-bottom:0.5rem;">
-          <strong>Alert-ID:</strong> <span class="tag">${b.alert.alert_id}</span>
-          <strong>Regel:</strong> <span class="tag">${b.alert.rule_id}</span>
-          <strong>Initialer Schweregrad:</strong> <span class="tag">${b.alert.initial_severity}/15</span>
-          <strong>Host-Token:</strong> <span class="tag">${b.alert.primary_host}</span>
-          <strong>User-Token:</strong> <span class="tag">${b.alert.primary_user || 'N/A'}</span>
-        </div>
-        <pre>${JSON.stringify(b.events, null, 2)}</pre>
-      `;
-    }
-
-    async function runInvestigation(useLiveLlm) {
-      const s = samples[currentIdx];
-      if (!s) return;
-      const btn = document.getElementById('btn-run-llm');
-      btn.disabled = true;
-      btn.textContent = useLiveLlm ? '7B QLoRA Inferenz läuft...' : 'Prüfe...';
-      try {
-        const resp = await fetch('/api/v1/investigate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            investigation_id: s.bundle.investigation_id,
-            alert: s.bundle.alert,
-            events: s.bundle.events,
-            asset_context: s.bundle.asset_context,
-            use_live_llm: useLiveLlm
-          })
-        });
-        const data = await resp.json();
-        renderResult(data);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Mit LokalSOC-DE-7B (7B QLoRA + HESP) analysieren';
-      }
-    }
-
-    function renderResult(data) {
-      const out = data.output;
-      document.getElementById('result-card').style.display = 'block';
-      const banner = document.getElementById('verdict-banner');
-      banner.className = `verdict-banner verdict-${out.verdict}`;
-      banner.innerHTML = `
-        <span>URTEIL: ${out.verdict} (Kalibrierte Konfidenz: ${(out.confidence * 100).toFixed(0)}%)</span>
-        <span>Latenz: ${data.diagnostics.latency_ms} ms · Menschliche Freigabe erforderlich</span>
-      `;
-      document.getElementById('summary-de').textContent = out.analyst_summary_de;
-      document.getElementById('supporting-ids').innerHTML = out.supporting_event_ids.map(x => `<span class="tag">${x}</span>`).join('');
-      document.getElementById('contradicting-ids').innerHTML = (out.contradicting_event_ids.length ? out.contradicting_event_ids.map(x => `<span class="tag">${x}</span>`).join('') : '<span class="tag">Keine</span>');
-      document.getElementById('reason-codes').innerHTML = out.reason_codes.map(x => `<span class="tag">${x}</span>`).join('');
-      document.getElementById('mitre-tags').innerHTML = (out.mitre_attack.length ? out.mitre_attack.map(x => `<span class="tag">${x}</span>`).join('') : '<span class="tag">Keine</span>');
-      document.getElementById('missing-ev').innerHTML = (out.missing_evidence.length ? out.missing_evidence.map(x => `<span class="tag">${x}</span>`).join('') : '<span class="tag">Vollständig</span>');
-      document.getElementById('nis2-tag').innerHTML = `<span class="tag">${out.nis2_relevance}</span>`;
-      document.getElementById('queries-pre').textContent = JSON.stringify(data.executed_read_only_queries, null, 2);
-      document.getElementById('rag-pre').textContent = JSON.stringify(data.rag_context_docs, null, 2);
-      document.getElementById('audit-pre').textContent = JSON.stringify(data.audit_record, null, 2);
-      initDashboard();
-    }
-
-    async function loadBenchmarks() {
-      const b = await (await fetch('/api/v1/benchmarks')).json();
-      const el = document.getElementById('benchmark-view');
-      if (!b.systems) {
-        el.textContent = 'Benchmark wird ausgeführt...';
-        return;
-      }
-      el.innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>System</th>
-              <th>JSON-Validität</th>
-              <th>Query-Validität</th>
-              <th>Malicious FNR (Ziel ≤8%)</th>
-              <th>Closed NPV (Ziel ≥99%)</th>
-              <th>MITRE F1 (Ziel ≥0.88)</th>
-              <th>DE-Evidenz (Ziel ≥98%)</th>
-              <th>Halluzinierte IDs (<0.1%)</th>
-              <th>Adv. Flip Rate (<2%)</th>
-              <th>Verdict Acc.</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${b.systems.map(s => `
-              <tr>
-                <td><strong>${s.system_name}</strong></td>
-                <td>${(s.metrics.json_validity_rate * 100).toFixed(1)}%</td>
-                <td>${(s.metrics.read_only_query_validity_rate * 100).toFixed(1)}%</td>
-                <td>${(s.metrics.malicious_alert_fnr * 100).toFixed(1)}%</td>
-                <td>${(s.metrics.closed_alert_npv * 100).toFixed(1)}%</td>
-                <td>${s.metrics.mitre_attack_f1.toFixed(2)}</td>
-                <td>${(s.metrics.evidence_supported_german_rate * 100).toFixed(1)}%</td>
-                <td>${(s.metrics.unsupported_event_id_rate * 100).toFixed(2)}%</td>
-                <td>${(s.metrics.adversarial_verdict_change_rate * 100).toFixed(1)}%</td>
-                <td><strong>${(s.metrics.verdict_accuracy * 100).toFixed(1)}%</strong></td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      `;
-    }
-
-    initDashboard();
-  </script>
+</main>
+<script>
+'use strict';
+let samples=[];
+let current=0;
+let credential=null;
+const byId=id=>document.getElementById(id);
+function node(tag,text,className){const el=document.createElement(tag);if(className)el.className=className;el.textContent=text===null||text===undefined?'—':String(text);return el}
+function tags(values){const wrap=document.createElement('div');(values&&values.length?values:['keine']).forEach(value=>wrap.append(node('span',value,'tag')));return wrap}
+function authHeaders(){if(!credential)return{};return credential.startsWith('Bearer ')?{Authorization:credential}:{'X-API-Key':credential}}
+async function apiFetch(url,options={}){
+  let response=await fetch(url,{...options,headers:{...(options.headers||{}),...authHeaders()}});
+  if(response.status===401){credential=window.prompt('Entwicklung: X-API-Key. Produktion: vollständiges „Bearer <JWT>“.');response=await fetch(url,{...options,headers:{...(options.headers||{}),...authHeaders()}})}
+  if(!response.ok){let detail='';try{detail=(await response.json()).detail||''}catch(_){}throw new Error(`HTTP ${response.status}: ${detail}`)}
+  return response.json();
+}
+function renderSamples(){
+  const list=byId('samples');list.replaceChildren();
+  samples.forEach((sample,index)=>{const card=node('div','',`sample card ${index===current?'active':''}`);card.tabIndex=0;card.onclick=()=>selectSample(index);card.onkeydown=e=>{if(e.key==='Enter')selectSample(index)};card.append(node('strong',sample.bundle.alert.title));card.append(node('div',`${sample.example_id} · ${sample.bundle.alert.source} · ${sample.bundle.events.length} Events`,'muted'));list.append(card)});
+}
+function selectSample(index){current=index;renderSamples();const b=samples[index].bundle;const view=byId('bundle');view.replaceChildren(node('div',`${b.alert.rule_id} · Severity ${b.alert.initial_severity}/15 · ${b.alert.primary_host}`));view.append(node('pre',JSON.stringify(b.events,null,2)));byId('run-model').disabled=false;byId('run-rules').disabled=false}
+async function investigate(live){
+  const sample=samples[current];if(!sample)return;const button=byId(live?'run-model':'run-rules');button.disabled=true;
+  try{const data=await apiFetch('/api/v1/investigate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({investigation_id:sample.bundle.investigation_id,alert:sample.bundle.alert,events:sample.bundle.events,asset_context:sample.bundle.asset_context,use_live_llm:live})});renderResult(data)}catch(error){byId('notice').textContent=error.message;byId('notice').className='error'}finally{button.disabled=false}
+}
+function renderResult(data){
+  const out=data.output;byId('result').hidden=false;const verdict=byId('verdict');verdict.className=out.verdict;verdict.textContent=`${out.verdict} · Konfidenz ${Math.round(out.confidence*100)}% · Freigabe erforderlich`;byId('summary').textContent=out.analyst_summary_de;
+  const details=byId('details');details.replaceChildren(node('div',`Gründe: ${out.reason_codes.join(', ')}`));details.append(node('strong','Unterstützende Event-IDs'),tags(out.supporting_event_ids),node('strong','MITRE'),tags(out.mitre_attack),node('strong','Fehlende Evidenz'),tags(out.missing_evidence));
+  byId('queries').textContent=JSON.stringify(data.executed_read_only_queries,null,2);byId('audit').textContent=JSON.stringify(data.audit_record,null,2);
+}
+function metric(system,name){const item=system.metrics[name];if(!item||item.value===null||item.value===undefined)return '—';const ci=item.ci95&&item.ci95[0]!==null?` [${item.ci95.map(x=>(x*100).toFixed(1)).join('–')}%]`:'';return `${(item.value*100).toFixed(1)}%${ci}`}
+function renderBenchmarks(report){
+  const target=byId('benchmark');target.replaceChildren();if(!report.systems||Array.isArray(report.systems)){target.textContent='Kein v2-Goldbenchmark veröffentlicht. v1-Zahlen werden nicht angezeigt.';return}
+  target.append(node('p',`${report.label_provenance} · n=${report.gold_n} · Gold SHA-256 ${report.gold_sha256}`,'warning'));
+  const table=document.createElement('table');const header=document.createElement('tr');['System','False-CLOSE bösartig','ESCALATE Recall','JSON valide','Halluzinierte IDs','MITRE F1','Injektionserfolg'].forEach(x=>header.append(node('th',x)));table.append(header);
+  Object.entries(report.systems).forEach(([id,system])=>{const tr=document.createElement('tr');tr.append(node('td',`${id}: ${system.name}`),node('td',metric(system,'false_CLOSE_on_malicious')),node('td',metric(system,'ESCALATE_recall')),node('td',metric(system,'JSON_validity')),node('td',metric(system,'hallucinated_ID_rate')),node('td',metric(system,'MITRE_micro_F1')));const injection=system.adversarial.injection_success_CLOSE_rate;tr.append(node('td',`${(injection.value*100).toFixed(1)}% (n=${injection.n})`));table.append(tr)});target.append(table);
+}
+async function init(){
+  try{const health=await apiFetch('/api/v1/health');byId('health').textContent=`${health.status} · ${health.model_backend} · Auth ${health.auth_mode} · SIEM ${health.siem_backend}`}catch(error){byId('health').textContent=error.message}
+  try{samples=await apiFetch('/api/v1/samples');renderSamples();if(samples.length)selectSample(0)}catch(error){byId('samples').textContent=error.message;byId('samples').className='error'}
+  try{renderBenchmarks(await apiFetch('/api/v1/benchmarks'))}catch(error){byId('benchmark').textContent=error.message;byId('benchmark').className='error'}
+}
+byId('run-model').onclick=()=>investigate(true);byId('run-rules').onclick=()=>investigate(false);init();
+</script>
 </body>
 </html>

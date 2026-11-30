@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/jon/Documents/privateProjects/secde/.venv/lib/python3.12/site-packages/mlx_lm/fuse.py", line 121, in <module>
+    main()
+  File "/Users/jon/Documents/privateProjects/secde/.venv/lib/python3.12/site-packages/mlx_lm/fuse.py", line 106, in main
+    raise ValueError(
+ValueError: Model type qwen3 not supported for GGUF conversion.
+Calling `python -m mlx_lm.fuse...` directly is deprecated. Use `mlx_lm.fuse...` or `python -m mlx_lm fuse ...` instead.
+Loading pretrained model
+Dequantizing model

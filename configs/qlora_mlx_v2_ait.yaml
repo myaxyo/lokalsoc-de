@@ -1,0 +1,35 @@
+# LokalSOC v2 QLoRA (MLX, Apple Silicon) - REAL AIT-ADS silver data.
+# Changes vs v1 (qlora_mlx_m1pro.yaml), motivated by the v1 FP16 overflow at
+# step 18 and the config/actual-LR mismatch (yaml 3e-5 vs executed 1e-4):
+#   * peak LR 2e-5 with 20-step warmup + cosine decay to 2e-6 (was: constant)
+#   * balanced SFT view = data/mlx_sft_v2_balanced (evaluation files unchanged)
+#   * 285 promoted steps over the effective 372-row, seed-42 balanced train view
+model: "mlx-community/Qwen2.5-7B-Instruct-4bit"
+train: true
+fine_tune_type: "lora"
+data: "data/mlx_sft_v2_balanced"
+seed: 42
+num_layers: 16
+batch_size: 1
+grad_accumulation_steps: 2
+iters: 285
+val_batches: 10
+learning_rate: 2.0e-5
+lr_schedule:
+  name: "cosine_decay"
+  arguments: [2.0e-5, 285, 2.0e-6]
+  warmup: 20
+  warmup_init: 1.0e-6
+steps_per_report: 10
+steps_per_eval: 25
+save_every: 25
+adapter_path: "checkpoints/lokalsoc-de-7b-qlora-v2-ait"
+max_seq_length: 3840  # v2 p95=3369 tok at 280-char logs; re-audit after rebuild
+grad_checkpoint: true
+mask_prompt: true
+optimizer: "adamw"
+
+lora_parameters:
+  rank: 32
+  dropout: 0.05
+  scale: 2.0

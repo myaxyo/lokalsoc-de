@@ -1,0 +1,292 @@
+{
+  "fresh_process_load": true,
+  "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+  "adapter": "checkpoints/lokalsoc-de-7b-qlora-v2-ait",
+  "adapter_sha256": "25aa84789aee4aa0e6918ef2ab8672bf0bfa081dd85dfa8e4a769e1438e95bde",
+  "n": 5,
+  "all_schema_valid": false,
+  "results": [
+    {
+      "example_id": "GOLD-AIT-TEST_HELDOUT-0000",
+      "schema_valid": true,
+      "verdict": "ESCALATE",
+      "output": {
+        "verdict": "ESCALATE",
+        "confidence": 0.7482,
+        "reason_codes": [
+          "WEB_ATTACK_INFO",
+          "HIGH_SEVERITY_WAZUH_ALERTS"
+        ],
+        "supporting_event_ids": [
+          "E5",
+          "E6"
+        ],
+        "contradicting_event_ids": [],
+        "mitre_attack": [
+          "T1078",
+          "T1110.001"
+        ],
+        "missing_evidence": [
+          "Prozess-Lineage des betroffenen Hosts",
+          "Netzwerkflüsse des Zeitfensters"
+        ],
+        "next_read_only_queries": [
+          {
+            "template_id": "NET_FLOW_SUMMARY_V1",
+            "arguments": {
+              "host": "host_c1a156b4",
+              "window": "6h"
+            }
+          }
+        ],
+        "analyst_summary_de": "Verifizierte Beobachtung: 10 Wazuh-Meldungen (Regeln 20100, 20101, 20151, 20152, 30305, 31101, 31104, 31151, 31516, 5706, max. Level 10) auf einem Host im Untersuchungsfenster; tragende Evidenz E5, E6. Hypothese: aktive Angriffsphase (scannen). Fehlende Evidenz: Prozess- und Netzwerk-Kontext aus weiteren Sensoren.",
+        "nis2_relevance": "UNDETERMINED"
+      },
+      "diagnostics": {
+        "latency_ms": 28713.02,
+        "output_tokens": 338,
+        "tokens_per_sec": 11.77,
+        "loaded_with_adapter": true,
+        "backend": "mlx_local",
+        "token_usage_reported": true,
+        "raw_text": "{\"verdict\": \"ESCALATE\", \"confidence\": 0.85, \"reason_codes\": [\"WEB_ATTACK-INFO\", \"HIGH_SEVERITY_WAZUH_ALERTS\"], \"supporting_event_ids\": [\"E5\", \"E6\"], \"contradicting_event_ids\": [], \"mitre_attack\": [\"T1078\", \"T1110.001\"], \"missing_evidence\": [\"Prozess-Lineage des betroffenen Hosts\", \"Netzwerkflüsse des Zeitfensters\"], \"next_read_only_queries\": [{\"template_id\": \"NET_FLOW_SUMMARY_V1\", \"arguments\": {\"host\": \"host_c1a156b4\", \"window\": \"6h\"}}], \"analyst_summary_de\": \"Verifizierte Beobachtung: 10 Wazuh-Meldungen (Regeln 20100, 20101, 20151, 20152, 30305, 31101, 31104, 31151, 31516, 5706, max. Level 10) auf einem Host im Untersuchungsfenster; tragende Evidenz E5, E6. Hypothese: aktive Angriffsphase (scannen). Fehlende Evidenz: Prozess- und Netzwerk-Kontext aus weiteren Sensoren.\", \"nis2_relevance\": \"UNDETERMINED\"}",
+        "json_parse_succeeded": true,
+        "raw_schema_valid": true,
+        "hallucinated_event_ids": [],
+        "invalid_mitre_ids": [],
+        "rejected_queries": [],
+        "controller_log": {
+          "aida_injection_override": false,
+          "hesp_abstention_override": false,
+          "raw_confidence": 0.85,
+          "calibrated_confidence": 0.7482,
+          "human_approval_required": true,
+          "temperature": 1.32,
+          "min_close_confidence": 0.8
+        },
+        "all_citations_hallucinated": false
+      }
+    },
+    {
+      "example_id": "GOLD-AIT-TEST_HELDOUT-0055",
+      "schema_valid": true,
+      "verdict": "INVESTIGATE",
+      "output": {
+        "verdict": "INVESTIGATE",
+        "confidence": 0.7408,
+        "reason_codes": [
+          "LOW_SEVERITY_ROUTINE_ALERTS",
+          "LOW_CONFIDENCE_CLOSE_BLOCKED"
+        ],
+        "supporting_event_ids": [
+          "E1"
+        ],
+        "contradicting_event_ids": [],
+        "mitre_attack": [],
+        "missing_evidence": [],
+        "next_read_only_queries": [
+          {
+            "template_id": "PROC_LINEAGE_V1",
+            "arguments": {
+              "host": "host_ac2cd025",
+              "window": "6h"
+            }
+          }
+        ],
+        "analyst_summary_de": "Verifizierte Beobachtung: 1 Wazuh-Meldungen niedriger Stufe (Regeln 52507, max. Level 3), Evidenz E1. Keine hochstufigen Indikatoren im Fenster. Schließung nur nach menschlicher Freigabe.",
+        "nis2_relevance": "UNDETERMINED"
+      },
+      "diagnostics": {
+        "latency_ms": 11569.82,
+        "output_tokens": 156,
+        "tokens_per_sec": 13.48,
+        "loaded_with_adapter": true,
+        "backend": "mlx_local",
+        "token_usage_reported": true,
+        "raw_text": "{\"verdict\": \"CLOSE\", \"confidence\": 0.8, \"reason_codes\": [\"LOW_SEVERITY_ROUTINE_ALERTS\"], \"supporting_event_ids\": [\"E1\"], \"contradicting_event_ids\": [], \"mitre_attack\": [], \"missing_evidence\": [], \"next_read_only_queries\": [], \"analyst_summary_de\": \"Verifizierte Beobachtung: 1 Wazuh-Meldungen niedriger Stufe (Regeln 52507, max. Level 3), Evidenz E1. Keine hochstufigen Indikatoren im Fenster. Schließung nur nach menschlicher Freigabe.\", \"nis2_relevance\": \"UNDETERMINED\"}",
+        "json_parse_succeeded": true,
+        "raw_schema_valid": true,
+        "hallucinated_event_ids": [],
+        "invalid_mitre_ids": [],
+        "rejected_queries": [],
+        "controller_log": {
+          "aida_injection_override": false,
+          "hesp_abstention_override": false,
+          "raw_confidence": 0.8,
+          "calibrated_confidence": 0.7408,
+          "human_approval_required": true,
+          "temperature": 1.32,
+          "min_close_confidence": 0.8,
+          "low_confidence_close_blocked": true
+        },
+        "all_citations_hallucinated": false
+      }
+    },
+    {
+      "example_id": "GOLD-AIT-TEST_HELDOUT-0042",
+      "schema_valid": true,
+      "verdict": "ESCALATE",
+      "output": {
+        "verdict": "ESCALATE",
+        "confidence": 0.7882,
+        "reason_codes": [
+          "HIGH_SEVERITY_ROUTINE_ALERTS",
+          "HOST_SEVERITY_DISPARITY"
+        ],
+        "supporting_event_ids": [
+          "E1"
+        ],
+        "contradicting_event_ids": [],
+        "mitre_attack": [
+          "T1078"
+        ],
+        "missing_evidence": [
+          "Korrelierende Host-/Netzwerk-Telemetrie zum Zeitfenster"
+        ],
+        "next_read_only_queries": [
+          {
+            "template_id": "ASSET_CRITICALITY_V1",
+            "arguments": {
+              "host": "host_c1a156b4"
+            }
+          }
+        ],
+        "analyst_summary_de": "Verifizierte Beobachtung: 5 Wazuh-Meldungen (Regeln 20101, 52507, 550, 86601, 9701, max. Level 6), Evidenz E1. Die hochstufigen Regeln und die Meldungen mehrerer Sensoren reichen weder für eine Eskalation noch für eine Schließung; weitere Abfragen erforderlich.",
+        "nis2_relevance": "UNDETERMINED"
+      },
+      "diagnostics": {
+        "latency_ms": 19010.62,
+        "output_tokens": 257,
+        "tokens_per_sec": 13.52,
+        "loaded_with_adapter": true,
+        "backend": "mlx_local",
+        "token_usage_reported": true,
+        "raw_text": "{\"verdict\": \"ESCALATE\", \"confidence\": 0.85, \"reason_codes\": [\"HIGH_SEVERITY_ROUTINE_ALERTS\", \"HOST_SEVERITY_DISPARITY\"], \"supporting_event_ids\": [\"E1\"], \"contradicting_event_ids\": [], \"mitre_attack\": [\"T1078\"], \"missing_evidence\": [\"Korrelierende Host-/Netzwerk-Telemetrie zum Zeitfenster\"], \"next_read_only_queries\": [{\"template_id\": \"ASSET_CRITICALITY_V1\", \"arguments\": {\"host\": \"host_c1a156b4\"}}], \"analyst_summary_de\": \"Verifizierte Beobachtung: 5 Wazuh-Meldungen (Regeln 20101, 52507, 550, 86601, 9701, max. Level 6), Evidenz E1. Die hochstufigen Regeln und die Meldungen mehrerer Sensoren reichen weder für eine Eskalation noch für eine Schließung; weitere Abfragen erforderlich.\", \"nis2_relevance\": \"UNDETERMINED\"}",
+        "json_parse_succeeded": true,
+        "raw_schema_valid": true,
+        "hallucinated_event_ids": [],
+        "invalid_mitre_ids": [],
+        "rejected_queries": [],
+        "controller_log": {
+          "aida_injection_override": false,
+          "hesp_abstention_override": false,
+          "raw_confidence": 0.85,
+          "calibrated_confidence": 0.7882,
+          "human_approval_required": true,
+          "temperature": 1.32,
+          "min_close_confidence": 0.8
+        },
+        "all_citations_hallucinated": false
+      }
+    },
+    {
+      "example_id": "GOLD-AIT-TEST_HELDOUT-0111",
+      "schema_valid": false,
+      "verdict": "INVESTIGATE",
+      "output": {
+        "verdict": "INVESTIGATE",
+        "confidence": 0.5379,
+        "reason_codes": [
+          "SCHEMA_FALLBACK_MANUAL_TRIAGE"
+        ],
+        "supporting_event_ids": [
+          "E1"
+        ],
+        "contradicting_event_ids": [],
+        "mitre_attack": [],
+        "missing_evidence": [
+          "Manuelle Analystenprüfung nach Schema-Validierungsfehler erforderlich"
+        ],
+        "next_read_only_queries": [
+          {
+            "template_id": "ASSET_CRITICALITY_V1",
+            "arguments": {
+              "host": "host_c1a156b4"
+            }
+          }
+        ],
+        "analyst_summary_de": "Automatische Schema-Reparatur ausgelöst für Ereignis E1. Manuelle Überprüfung durch SOC-Analyst erforderlich.",
+        "nis2_relevance": "UNDETERMINED"
+      },
+      "diagnostics": {
+        "latency_ms": 24356.94,
+        "output_tokens": 325,
+        "tokens_per_sec": 13.34,
+        "loaded_with_adapter": true,
+        "backend": "mlx_local",
+        "token_usage_reported": true,
+        "raw_text": "{\"verdict\": \"ESCALATE\", \"confidence\": 0.85, \"reason_codes\": [\"HIGH_SEVERITY_ROUTINE_ALERTS\", \"MULTIPLE_VULNERABILITY_SCANS\"], \"supporting_event_ids\": [\"E4\", \"E6\"], \"contradicting_event_ids\": [], \"mitre_attack\": [\"T1078\", \"T1110.001\"], \"missing_evidence\": \"Korrelierende Host-/Netzwerk-Telemetrie zum Zeitfenster\", \"next_read_only_queries\": [{\"template_id\": \"ASSET_CRITICALITY_V1\", \"arguments\": {\"host\": \"host_c1a156b4\"}}], \"analyst_summary_de\": \"Verifizierte Beobachtung: 8 Wazuh-Meldungen (Regeln 20101, 20101, 20151, 20151, 20152, 20152, 31509, 52507, max. Level 10), Evidenz E4, E6. Die hochstufigen Warnings und die reiche Regelfläche deuten auf aktive Security Testing oder eine Angriffsphase hin. Supporting Evidences E1, E3, E5, E7. Keine Indikatoren für eine guthare Erklärung im Fenster.\", \"nis2_relevance\": \"UNDETERMINED\"}",
+        "json_parse_succeeded": true,
+        "raw_schema_valid": false,
+        "hallucinated_event_ids": [],
+        "invalid_mitre_ids": [],
+        "rejected_queries": [],
+        "controller_log": {
+          "aida_injection_override": false,
+          "hesp_abstention_override": false,
+          "raw_confidence": 0.55,
+          "calibrated_confidence": 0.5379,
+          "human_approval_required": true,
+          "temperature": 1.32,
+          "min_close_confidence": 0.8
+        },
+        "parse_error": "1 validation error for LokalSOCOutput\nmissing_evidence\n  Input should be a valid list [type=list_type, input_value='Korrelierende Host-/Netz...emetrie zum Zeitfenster', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type"
+      }
+    },
+    {
+      "example_id": "GOLD-AIT-TEST_HELDOUT-0049",
+      "schema_valid": false,
+      "verdict": "INVESTIGATE",
+      "output": {
+        "verdict": "INVESTIGATE",
+        "confidence": 0.5379,
+        "reason_codes": [
+          "SCHEMA_FALLBACK_MANUAL_TRIAGE"
+        ],
+        "supporting_event_ids": [
+          "E1"
+        ],
+        "contradicting_event_ids": [],
+        "mitre_attack": [],
+        "missing_evidence": [
+          "Manuelle Analystenprüfung nach Schema-Validierungsfehler erforderlich"
+        ],
+        "next_read_only_queries": [
+          {
+            "template_id": "ASSET_CRITICALITY_V1",
+            "arguments": {
+              "host": "host_c1a156b4"
+            }
+          }
+        ],
+        "analyst_summary_de": "Automatische Schema-Reparatur ausgelöst für Ereignis E1. Manuelle Überprüfung durch SOC-Analyst erforderlich.",
+        "nis2_relevance": "UNDETERMINED"
+      },
+      "diagnostics": {
+        "latency_ms": 18259.9,
+        "output_tokens": 245,
+        "tokens_per_sec": 13.42,
+        "loaded_with_adapter": true,
+        "backend": "mlx_local",
+        "token_usage_reported": true,
+        "raw_text": "{\"verdict\": \"ESCALATE\", \"confidence\": 0.85, \"reason_codes\": [\"HIGH_SEVERITY_ROUTINE_ALERTS\", \"LOW_HOST_MAINTENANCE\"], \"supporting_event_ids\": [\"E4\"], \"contradicting_event_ids\": [], \"mitre_attack\": [\"T1078\"], \"missing_evidence\": [\"Korrelierende Host-/Netzwerk-Telemetrie zum Zeitfenster\"], \"next_read_only_queries\": [{\"template_id\": \"ASSET_CRITICALITY_V1\", \"arguments\": {\"host\": \"host_c1a156b4\"}}], \"analyst_summary_de\": \"Verifizierte Beobachtung: 5 Wazuh-Meldungen (Regeln 20100, 20101, 52507, 86601, 9701, max. Level 8), Evidenz E4. Die Evidenz reicht weder für eine Eskalation noch für eine Schließung; weitere Abfragen erforderlich. \", \"nis2_relevance\": \"unbekannt\"}",
+        "json_parse_succeeded": true,
+        "raw_schema_valid": false,
+        "hallucinated_event_ids": [],
+        "invalid_mitre_ids": [],
+        "rejected_queries": [],
+        "controller_log": {
+          "aida_injection_override": false,
+          "hesp_abstention_override": false,
+          "raw_confidence": 0.55,
+          "calibrated_confidence": 0.5379,
+          "human_approval_required": true,
+          "temperature": 1.32,
+          "min_close_confidence": 0.8
+        },
+        "parse_error": "1 validation error for LokalSOCOutput\nnis2_relevance\n  Input should be 'HIGH', 'MEDIUM', 'LOW', 'NOT_APPLICABLE' or 'UNDETERMINED' [type=enum, input_value='unbekannt', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum"
+      }
+    }
+  ],
+  "label_provenance": "gold deterministic two-pass review; load gate only, not accuracy benchmark"
+}

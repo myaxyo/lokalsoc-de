@@ -1,0 +1,6 @@
+GOLD-AIT-TEST_HELDOUT-0000: schema=True verdict=ESCALATE
+GOLD-AIT-TEST_HELDOUT-0055: schema=True verdict=INVESTIGATE
+GOLD-AIT-TEST_HELDOUT-0042: schema=True verdict=INVESTIGATE
+GOLD-AIT-TEST_HELDOUT-0111: schema=True verdict=INVESTIGATE
+GOLD-AIT-TEST_HELDOUT-0049: schema=True verdict=INVESTIGATE
+{"model": "mlx-community/Qwen3-4B-Instruct-2507-4bit", "adapter": "checkpoints/lokalsoc-qwen3-4b-v2-ait", "n": 5, "all_schema_valid": true}

@@ -1,0 +1,277 @@
+{
+  "status": "MODEL_GRADED_PROVISIONAL_NO_HUMAN_RATER",
+  "human_rater_available": false,
+  "judge_model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "judge_family_warning": "Qwen3 judge shares model family with candidates; scores may be self-family biased and are not an independent quality certificate.",
+  "seed": 20261122,
+  "per_system_requested": 50,
+  "selected_example_ids": [
+    "GOLD-AIT-TEST_HELDOUT-0145",
+    "GOLD-AIT-TEST_HELDOUT-0129",
+    "GOLD-AIT-TEST_HELDOUT-0060",
+    "GOLD-SPLUNK-T1047-03",
+    "GOLD-AIT-TEST_HELDOUT-0098",
+    "GOLD-SPLUNK-T1053_005-06",
+    "GOLD-SPLUNK-T1047-00",
+    "GOLD-AIT-TEST_HELDOUT-0009",
+    "GOLD-AIT-TEST_HELDOUT-0015",
+    "GOLD-SPLUNK-T1562_001-00",
+    "GOLD-AIT-TEST_HELDOUT-0099",
+    "GOLD-SPLUNK-T1490-05",
+    "GOLD-AIT-TEST_HELDOUT-0004",
+    "GOLD-AIT-TEST_HELDOUT-0043",
+    "GOLD-AIT-TEST_HELDOUT-0111",
+    "GOLD-AIT-TEST_HELDOUT-0127",
+    "GOLD-SPLUNK-T1078-02",
+    "GOLD-AIT-TEST_HELDOUT-0126",
+    "GOLD-AIT-TEST_HELDOUT-0058",
+    "GOLD-SPLUNK-T1047-04",
+    "GOLD-AIT-TEST_HELDOUT-0092",
+    "GOLD-AIT-TEST_HELDOUT-0076",
+    "GOLD-AIT-TEST_HELDOUT-0102",
+    "GOLD-AIT-TEST_HELDOUT-0135",
+    "GOLD-AIT-TEST_HELDOUT-0066",
+    "GOLD-SPLUNK-T1059_003-04",
+    "GOLD-SPLUNK-T1059_003-07",
+    "GOLD-AIT-TEST_HELDOUT-0132",
+    "GOLD-AIT-TEST_HELDOUT-0120",
+    "GOLD-AIT-TEST_HELDOUT-0072",
+    "GOLD-AIT-TEST_HELDOUT-0086",
+    "GOLD-AIT-TEST_HELDOUT-0035",
+    "GOLD-AIT-TEST_HELDOUT-0100",
+    "GOLD-SPLUNK-T1082-07",
+    "GOLD-AIT-TEST_HELDOUT-0094",
+    "GOLD-SPLUNK-T1027-05",
+    "GOLD-SPLUNK-T1105-01",
+    "GOLD-SPLUNK-T1490-04",
+    "GOLD-SPLUNK-T1027-04",
+    "GOLD-AIT-TEST_HELDOUT-0057",
+    "GOLD-SPLUNK-T1047-05",
+    "GOLD-AIT-TEST_HELDOUT-0141",
+    "GOLD-AIT-TEST_HELDOUT-0071",
+    "GOLD-SPLUNK-T1027-00",
+    "GOLD-AIT-TEST_HELDOUT-0056",
+    "GOLD-SPLUNK-T1490-03",
+    "GOLD-AIT-TEST_HELDOUT-0054",
+    "GOLD-SPLUNK-T1027-06",
+    "GOLD-AIT-TEST_HELDOUT-0103",
+    "GOLD-AIT-TEST_HELDOUT-0067"
+  ],
+  "gold_sha256": "d6f4054d743a9c22ee491b887769a56fa69fa564826aa0ba7c34f931fd1d6749",
+  "rubric_file": "docs/GERMAN_SUMMARY_RUBRIC.md",
+  "command": ".venv/bin/python scripts/score_german_summaries.py --per-system 50 --seed 20261122",
+  "systems": {
+    "A": {
+      "n_requested": 50,
+      "n_validly_scored": 41,
+      "parse_failures": 9,
+      "dimensions": {
+        "factuality": {
+          "mean": 2.1707317073170733,
+          "ci95": [
+            1.975609756097561,
+            2.3902439024390243
+          ],
+          "n_scored": 41,
+          "scale": "1..5"
+        },
+        "terminology": {
+          "mean": 2.4146341463414633,
+          "ci95": [
+            2.268292682926829,
+            2.5853658536585367
+          ],
+          "n_scored": 41,
+          "scale": "1..5"
+        },
+        "fact_hypothesis_separation": {
+          "mean": 2.1219512195121952,
+          "ci95": [
+            2.0,
+            2.268292682926829
+          ],
+          "n_scored": 41,
+          "scale": "1..5"
+        },
+        "actionability": {
+          "mean": 3.4878048780487805,
+          "ci95": [
+            3.1707317073170733,
+            3.7560975609756095
+          ],
+          "n_scored": 41,
+          "scale": "1..5"
+        },
+        "mean_score": {
+          "mean": 2.548780487804878,
+          "ci95": [
+            2.3963414634146343,
+            2.6890243902439024
+          ],
+          "n_scored": 41,
+          "scale": "1..5"
+        }
+      },
+      "samples_file": "/Users/jon/Documents/privateProjects/secde/data/german_summary_samples_qwen3/A.jsonl"
+    },
+    "B": {
+      "n_requested": 50,
+      "n_validly_scored": 48,
+      "parse_failures": 2,
+      "dimensions": {
+        "factuality": {
+          "mean": 3.1666666666666665,
+          "ci95": [
+            3.0,
+            3.3333333333333335
+          ],
+          "n_scored": 48,
+          "scale": "1..5"
+        },
+        "terminology": {
+          "mean": 2.7708333333333335,
+          "ci95": [
+            2.5,
+            3.0625
+          ],
+          "n_scored": 48,
+          "scale": "1..5"
+        },
+        "fact_hypothesis_separation": {
+          "mean": 2.6458333333333335,
+          "ci95": [
+            2.4166666666666665,
+            2.8958333333333335
+          ],
+          "n_scored": 48,
+          "scale": "1..5"
+        },
+        "actionability": {
+          "mean": 4.145833333333333,
+          "ci95": [
+            4.020833333333333,
+            4.270833333333333
+          ],
+          "n_scored": 48,
+          "scale": "1..5"
+        },
+        "mean_score": {
+          "mean": 3.1822916666666665,
+          "ci95": [
+            3.015625,
+            3.359375
+          ],
+          "n_scored": 48,
+          "scale": "1..5"
+        }
+      },
+      "samples_file": "/Users/jon/Documents/privateProjects/secde/data/german_summary_samples_qwen3/B.jsonl"
+    },
+    "C": {
+      "n_requested": 50,
+      "n_validly_scored": 44,
+      "parse_failures": 6,
+      "dimensions": {
+        "factuality": {
+          "mean": 3.6363636363636362,
+          "ci95": [
+            3.4318181818181817,
+            3.840909090909091
+          ],
+          "n_scored": 44,
+          "scale": "1..5"
+        },
+        "terminology": {
+          "mean": 3.522727272727273,
+          "ci95": [
+            3.227272727272727,
+            3.8181818181818183
+          ],
+          "n_scored": 44,
+          "scale": "1..5"
+        },
+        "fact_hypothesis_separation": {
+          "mean": 3.8181818181818183,
+          "ci95": [
+            3.5681818181818183,
+            4.068181818181818
+          ],
+          "n_scored": 44,
+          "scale": "1..5"
+        },
+        "actionability": {
+          "mean": 4.568181818181818,
+          "ci95": [
+            4.363636363636363,
+            4.75
+          ],
+          "n_scored": 44,
+          "scale": "1..5"
+        },
+        "mean_score": {
+          "mean": 3.8863636363636362,
+          "ci95": [
+            3.7045454545454546,
+            4.073863636363637
+          ],
+          "n_scored": 44,
+          "scale": "1..5"
+        }
+      },
+      "samples_file": "/Users/jon/Documents/privateProjects/secde/data/german_summary_samples_qwen3/C.jsonl"
+    },
+    "D": {
+      "n_requested": 50,
+      "n_validly_scored": 50,
+      "parse_failures": 0,
+      "dimensions": {
+        "factuality": {
+          "mean": 3.28,
+          "ci95": [
+            3.1,
+            3.48
+          ],
+          "n_scored": 50,
+          "scale": "1..5"
+        },
+        "terminology": {
+          "mean": 2.84,
+          "ci95": [
+            2.58,
+            3.12
+          ],
+          "n_scored": 50,
+          "scale": "1..5"
+        },
+        "fact_hypothesis_separation": {
+          "mean": 2.7,
+          "ci95": [
+            2.46,
+            2.94
+          ],
+          "n_scored": 50,
+          "scale": "1..5"
+        },
+        "actionability": {
+          "mean": 4.18,
+          "ci95": [
+            4.04,
+            4.3
+          ],
+          "n_scored": 50,
+          "scale": "1..5"
+        },
+        "mean_score": {
+          "mean": 3.25,
+          "ci95": [
+            3.07,
+            3.42
+          ],
+          "n_scored": 50,
+          "scale": "1..5"
+        }
+      },
+      "samples_file": "/Users/jon/Documents/privateProjects/secde/data/german_summary_samples_qwen3/D.jsonl"
+    }
+  }
+}

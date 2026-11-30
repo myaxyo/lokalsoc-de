@@ -1,39 +1,16 @@
-version: "3.9"
-
 services:
-  postgres-audit:
-    image: postgres:16-alpine
-    container_name: lokalsoc-postgres-audit
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: lokalsoc
-      POSTGRES_PASSWORD: ${LOKALSOC_DB_PASSWORD:-lokalsoc_onprem_secret}
-      POSTGRES_DB: lokalsoc_audit
-    volumes:
-      - lokalsoc_pgdata:/var/lib/postgresql/data
-    networks:
-      - lokalsoc_internal
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U lokalsoc -d lokalsoc_audit"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
+  # CUDA production profile. This serves the BASE model until a verified PEFT
+  # adapter is available; an MLX adapter is intentionally never mounted as vLLM LoRA.
   vllm-inference:
-    image: vllm/vllm-openai:latest
-    container_name: lokalsoc-vllm-7b
+    image: vllm/vllm-openai:v0.11.0
     restart: unless-stopped
-    command: >
-      --model Qwen/Qwen2.5-7B-Instruct
-      --enable-lora
-      --lora-modules lokalsoc-de-7b=/models/checkpoints/lokalsoc-de-7b-qlora
-      --quantization bitsandbytes
-      --load-format bitsandbytes
-      --max-model-len 4096
-      --guided-decoding-backend outlines
-      --port 8001
+    command:
+      - --model=Qwen/Qwen3-4B-Instruct-2507
+      - --max-model-len=4096
+      - --port=8001
+      - --host=0.0.0.0
     volumes:
-      - ./checkpoints:/models/checkpoints:ro
+      - hf-cache:/root/.cache/huggingface
     networks:
       - lokalsoc_internal
     deploy:
@@ -43,32 +20,53 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/v1/models', timeout=5)"]
+      interval: 15s
+      timeout: 8s
+      retries: 40
+      start_period: 120s
 
   lokalsoc-backend:
     build:
       context: .
       dockerfile: Dockerfile.backend
-    container_name: lokalsoc-api-dashboard
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"
     environment:
+      LOKALSOC_ENV: ${LOKALSOC_ENV:-development}
+      LOKALSOC_API_KEY: ${LOKALSOC_API_KEY:-lokalsoc-dev-only-change-me}
+      LOKALSOC_PSEUDO_SECRET: ${LOKALSOC_PSEUDO_SECRET:-lokalsoc-dev-only-pseudo-secret}
+      LOKALSOC_OIDC_JWKS_URL: ${LOKALSOC_OIDC_JWKS_URL:-}
+      LOKALSOC_OIDC_ISSUER: ${LOKALSOC_OIDC_ISSUER:-}
+      LOKALSOC_OIDC_AUDIENCE: ${LOKALSOC_OIDC_AUDIENCE:-}
       LOKALSOC_OFFLINE_ONLY: "true"
-      LOKALSOC_AUDIT_DB: "/app/data/audit_trail.db"
-      LOKALSOC_VLLM_URL: "http://vllm-inference:8001/v1"
+      LOKALSOC_AUDIT_DB: /app/data/audit_trail.db
+      LOKALSOC_VLLM_URL: http://vllm-inference:8001/v1
+      LOKALSOC_MODEL_ID: Qwen/Qwen3-4B-Instruct-2507
+      LOKALSOC_OPENSEARCH_URL: ${LOKALSOC_OPENSEARCH_URL:-}
+      LOKALSOC_OPENSEARCH_USERNAME: ${LOKALSOC_OPENSEARCH_USERNAME:-}
+      LOKALSOC_OPENSEARCH_PASSWORD: ${LOKALSOC_OPENSEARCH_PASSWORD:-}
+      LOKALSOC_OPENSEARCH_VERIFY_TLS: ${LOKALSOC_OPENSEARCH_VERIFY_TLS:-true}
+      LOKALSOC_OPENSEARCH_CA_BUNDLE: ${LOKALSOC_OPENSEARCH_CA_BUNDLE:-}
     volumes:
       - ./data:/app/data
-      - ./checkpoints:/app/checkpoints:ro
+      - ./configs:/app/configs:ro
     depends_on:
-      postgres-audit:
+      vllm-inference:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/v1/health', timeout=5)"]
+      interval: 15s
+      timeout: 8s
+      retries: 10
     networks:
       - lokalsoc_internal
 
 networks:
   lokalsoc_internal:
     driver: bridge
-    internal: true
 
 volumes:
-  lokalsoc_pgdata:
+  hf-cache:

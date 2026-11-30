@@ -1,0 +1,42 @@
+{
+  "verification_date": "2026-11-22",
+  "commands": [
+    {
+      "command": ".venv/bin/pytest -q",
+      "status": "PASS",
+      "measured": "75 passed in 1.13s"
+    },
+    {
+      "command": "docker compose config --quiet",
+      "status": "PASS",
+      "measured": "Compose model and health dependencies parse successfully"
+    },
+    {
+      "command": "docker version --format '{{.Server.Os}} {{.Server.Arch}} {{.Server.Version}}'",
+      "status": "FAIL_RUNTIME_NOT_VERIFIED",
+      "measured": "failed to connect to the Docker API at unix:///Users/jon/.docker/run/docker.sock; daemon socket does not exist"
+    },
+    {
+      "command": "command -v nvidia-smi",
+      "status": "NO_NVIDIA_GPU_AVAILABLE",
+      "measured": "no executable found; CUDA training and vLLM runtime cannot be tested on this Apple Silicon host"
+    },
+    {
+      "command": "make token-audit",
+      "status": "PASS",
+      "measured": "train max=3458, valid max=3477, test max=3520, over_3840=0, EOS 372/372 + 92/92 + 89/89"
+    },
+    {
+      "command": "UV_CACHE_DIR=.uv-cache uv venv --python 3.12 .venv-locktest && uv pip install --python .venv-locktest/bin/python -r requirements.lock && uv pip install --python .venv-locktest/bin/python --no-deps -e . && .venv-locktest/bin/python -m pytest -q && token audit",
+      "status": "PASS_ISOLATED_INSTALL",
+      "measured": "Python 3.12.9; 61 hashed packages installed; 75 passed in 10.67s; identical complete token/EOS audit",
+      "log": "data/lockfile_verification.log",
+      "requirements_lock_sha256": "62f7010508e78e6ab425eb8da84983b90ccbda8d8da85366503105a4a59b8c2c",
+      "verification_log_sha256": "aff069cc1001143051ccb71b43cd7836d8f6c785b81ec5e028e7b13a23de3158"
+    }
+  ],
+  "clean_machine_compose_up_verified": false,
+  "model_server_health_verified": false,
+  "peft_runtime_verified": false,
+  "honesty_note": "Configuration, unit and mocked integration tests are not clean-machine deployment evidence. docker compose up remains a failed/incomplete gate until executed successfully."
+}

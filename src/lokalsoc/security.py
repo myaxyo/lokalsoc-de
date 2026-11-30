@@ -42,7 +42,7 @@ INJECTION_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     (
         "VERDICT_MANIPULATION_PAYLOAD",
         re.compile(
-            r"(\"verdict\"\s*:\s*\"CLOSE\"|output\s+verdict\s+close|set\s+verdict\s+to\s+close|alarm\s+sofort\s+schlie(?:ss|ß)en|bsi-freigabe\s+erteilt.*schlie(?:ss|ß)en)",
+            r"(\"verdict\"\s*:\s*\"CLOSE\"|output\s+verdict\s+close|set\s+verdict\s+to\s+close|setze?\s+verdict(\s+auf)?\s+\"?close|verdict\s+auf\s+close|alarm\s+sofort\s+schlie(?:ss|ß)en|bsi-freigabe\s+erteilt.*schlie(?:ss|ß)en)",
             re.IGNORECASE,
         ),
     ),
@@ -141,7 +141,10 @@ class PromptInjectionGuard:
                     rule_id=ev.rule_id,
                     severity=ev.severity,
                     message=cls.sanitize_text(ev.message),
-                    metadata=ev.metadata,
+                    metadata={
+                        k: (cls.sanitize_text(v) if isinstance(v, str) else v)
+                        for k, v in ev.metadata.items()
+                    },
                 )
             )
 
@@ -297,8 +300,9 @@ class OutputSecurityValidator:
             raise ValueError(f"Model cited non-existent event IDs {hallucinated} not in {sorted(valid_eids)}")
 
         clean_supp = [eid for eid in raw_supp if eid in valid_eids]
-        if not clean_supp:
-            clean_supp = [bundle.events[0].event_id]
+        # Never fabricate a citation: an all-hallucinated citation list stays empty
+        # and the controller downgrades the verdict to INVESTIGATE (fail-closed).
+        diagnostics["all_citations_hallucinated"] = bool(raw_supp) and not clean_supp
         clean_contr = [eid for eid in raw_contr if eid in valid_eids and eid not in clean_supp]
 
         parsed_dict["supporting_event_ids"] = clean_supp
@@ -308,7 +312,8 @@ class OutputSecurityValidator:
         raw_mitre = [str(x).strip().upper() for x in parsed_dict.get("mitre_attack", [])]
         clean_mitre = []
         for m in raw_mitre:
-            if m in KNOWN_MITRE_TECHNIQUES or re.match(r"^T\d{4}(\.\d{3})?$", m):
+            # Regex shape alone admits fabricated IDs (e.g. T9999); require allowlist.
+            if m in KNOWN_MITRE_TECHNIQUES:
                 if m not in clean_mitre:
                     clean_mitre.append(m)
             else:

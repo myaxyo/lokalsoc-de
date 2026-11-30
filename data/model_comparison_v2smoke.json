@@ -1,0 +1,32 @@
+{
+  "limit_per_dataset": 12,
+  "scaffold": "DE system prompt + canary + validator, controller OFF, greedy",
+  "results": [
+    {
+      "system": "A. Rules-Only Baseline",
+      "n": 12,
+      "verdict_accuracy": 0.5,
+      "malicious_fnr_close_or_investigate_miss": 0.0,
+      "malicious_recall_escalate": 0.0,
+      "close_precision_npv_like": 1.0,
+      "json_parse_rate": 1.0,
+      "hallucinated_citation_cases": 0,
+      "median_latency_ms": 0.0,
+      "median_tokens_per_sec": 0.0,
+      "dataset": "ait_v2_test_silver"
+    },
+    {
+      "system": "mlx-community/Qwen3-4B-Instruct-2507-4bit +MLX-QLoRA-v1",
+      "n": 12,
+      "verdict_accuracy": 0.4167,
+      "malicious_fnr_close_or_investigate_miss": 0.0,
+      "malicious_recall_escalate": 0.0,
+      "close_precision_npv_like": 1.0,
+      "json_parse_rate": 0.0833,
+      "hallucinated_citation_cases": 0,
+      "median_latency_ms": 17975.2,
+      "median_tokens_per_sec": 23.4,
+      "dataset": "ait_v2_test_silver"
+    }
+  ]
+}
